@@ -1380,9 +1380,17 @@ function renderMenuBody() {
           ${['OFF','30S','1M','3M','5M'].map(x => `<div class="m-btn ${S.standby===x?'active':''}" onclick="S.standby='${x}';render()">${x}</div>`).join('')}
         </div>
         <div class="m-div"></div>
-        <div style="display:flex;align-items:center;gap:48px;font-size:24px;font-weight:800;margin-top:8px">
-          <span style="color:var(--label)">BATTERY <b style="color:${S.usbPd?'var(--accent)':'#fff'};margin-left:16px;cursor:pointer" onclick="S.usbPd=!S.usbPd;render()">${S.usbPd?'USB-PD':S.battPct+'%'}</b></span>
-          <span style="color:var(--label)">AGE <b style="color:#fff;margin-left:16px">0 / 4</b> <span style="margin-left:12px;font-size:20px">NEW</span></span>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div class="m-cap" style="margin:0">BATTERY</div>
+          <div style="font-size:26px;font-weight:800;color:${S.usbPd?'var(--accent)':S.battPct<=20?'var(--red)':'#fff'};cursor:pointer" title="Click to toggle USB-PD" onclick="S.usbPd=!S.usbPd;render()">${S.usbPd?'USB-PD':S.battPct+'%'}</div>
+        </div>
+        <div style="height:22px;background:#34373e;border-radius:3px;overflow:hidden;position:relative;cursor:pointer" title="Click to test level" onclick="const r=this.getBoundingClientRect();S.usbPd=false;S.battPct=Math.max(5,Math.min(100,Math.round((event.clientX-r.left)/r.width*100)));render()">
+          <div style="height:100%;width:${S.usbPd?100:S.battPct}%;background:${S.usbPd?'var(--accent)':S.battPct>40?'#35e065':S.battPct>20?'#eed95b':'#e53935'};transition:width .15s"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:20px;margin-top:18px;font-size:22px;font-weight:800">
+          <span style="color:var(--label)">AGE</span>
+          <span style="color:#fff">0 / 4</span>
+          <span style="color:var(--label);font-size:19px">NEW</span>
         </div>`;
     }
     if (sub === 'media') {
