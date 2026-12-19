@@ -1637,7 +1637,7 @@ function renderLiveView() {
         <span class="lv-top-val" id="lvTcVal" style="color:${S.rec?'#ff3b3b':'#fff'};font-variant-numeric:tabular-nums">${tcStr}</span>
       </div>
       <div class="lv-top-item ${S.osd==='iso'?'active':''}" onclick="S.osd=S.osd==='iso'?null:'iso';render()">
-        <span class="lv-top-lbl">ISO</span><span class="lv-top-val">${S.iso}</span>
+        <span class="lv-top-lbl">${S.codec==='R3D NE'?'EL':'ISO'}</span><span class="lv-top-val">${S.iso}</span>
       </div>
       <div class="lv-top-item ${S.osd==='wb'?'active':''}" onclick="S.osd=S.osd==='wb'?null:'wb';render()">
         <span class="lv-top-lbl">WB</span><span class="lv-top-val">${S.wb}</span>
