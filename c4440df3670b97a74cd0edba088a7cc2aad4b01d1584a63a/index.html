@@ -641,7 +641,8 @@ const S = {
   photoFmt: 'RAW', photoPri: 'CFEXPRESS', photoSec: 'OVERFLOW', photoRev: 'OFF', photoSnd: 'OFF',
   // HDMI / System
   hdmiClean: 'OFF', hdmiMirror: 'OFF', hdmiTrig: 'ON',
-  zoomRocker: 'BASE ISO SWITCH',
+  lvTouch: true, touchAct: 'TOUCH AF', dialRev: 'NORMAL', zoomRocker: 'BASE ISO SWITCH',
+  airplane: false, wifiMode: 'OFF', btOn: true,
   standby: 'OFF', battPct: 87, usbPd: false,
   tcSrc: 'INTERNAL', recTc: 'ON',
   // Playback
@@ -987,7 +988,7 @@ function renderMenuBody() {
         <div class="m-cap">RAW QUALITY</div>
         <div class="m-row">
           ${['HQ','MQ','LQ','VLQ','ELQ'].map(q => `
-            <div class="m-btn tall ${S.qual===q?'active':''}" onclick="S.qual='${q}';render()">
+            <div class="m-btn tall ${S.codec==='R3D NE'&&S.qual===q?'active':''} ${S.codec!=='R3D NE'?'disabled':''}" onclick="if(S.codec==='R3D NE'){S.qual='${q}';render()}">
               <span>${q}</span><span class="m-sub">${bpps[q]}</span>
             </div>`).join('')}
         </div>`;
@@ -1000,7 +1001,7 @@ function renderMenuBody() {
             <div class="m-btn ${S.datePrefix?'active':''}" onclick="S.datePrefix=!S.datePrefix;render()">${S.datePrefix?'ON':'OFF'}</div>
           </div>
           <div class="m-col"><div class="m-cap">CAMERA ID</div>
-            <div class="m-btn" onclick="const c=['A','B','C','D'];S.camId=c[(c.indexOf(S.camId)+1)%4];render()">${S.camId}</div>
+            <div class="m-btn" onclick="S.modal='camid';render()">${S.camId}</div>
           </div>
           <div class="m-col"><div class="m-cap">REEL</div>
             <div class="m-btn" onclick="S.reel=String((+S.reel%99)+1).padStart(3,'0');render()">${S.reel}</div>
@@ -1120,10 +1121,11 @@ function renderMenuBody() {
             <div class="m-btn left" onclick="S.modal='subject';render()"><span>${S.afSubject}</span><span class="m-arrow">›</span></div>
           </div>
           <div class="m-col"><div class="m-cap">AF WITHOUT SUBJECT</div>
+            ${S.afBank==='photo' ? `<div style="height:76px;display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--label)">VIDEO AF-F ONLY</div>` : `
             <div class="m-row">
               <div class="m-btn ${!S.afWithout?'active':''}" onclick="S.afWithout=false;render()">OFF</div>
               <div class="m-btn ${S.afWithout?'active':''}" onclick="S.afWithout=true;render()">ON</div>
-            </div>
+            </div>`}
           </div>
         </div>`;
     }
@@ -1261,7 +1263,7 @@ function renderMenuBody() {
           </div>
           <div class="m-col"><div class="m-cap">STRIPE COLOR</div>
             <div class="m-row">
-              ${['BLACK','RED','WHITE'].map(c => `<div class="m-btn ${S.zebraCol===c?'active':''}" onclick="S.zebraCol='${c}';render()">${c}</div>`).join('')}
+              ${['BLACK','GRAY','RED','GREEN','BLUE'].map(c => `<div class="m-btn ${S.zebraCol===c?'active':''}" style="font-size:21px;padding:0 8px" onclick="S.zebraCol='${c}';render()">${c}</div>`).join('')}
             </div>
           </div>
         </div>`;
@@ -1350,16 +1352,30 @@ function renderMenuBody() {
         </div>`;
     }
     return `
-      <div class="m-cap">TOUCH ACTION IN LIVE VIEW</div>
-      <div class="m-row"><div class="m-btn active">TOUCH AF</div><div class="m-btn">MOVE POINT</div><div class="m-btn">OFF</div></div>
-      <div class="m-div"></div>
-      <div class="m-cap">MAIN & SUB DIALS</div>
-      <div class="m-row"><div class="m-btn active">SHUTTER + IRIS</div><div class="m-btn">IRIS + SHUTTER</div></div>
-      <div class="m-div"></div>
-      <div class="m-cap">ZOOM ROCKER</div>
+      <div class="m-cap">LIVE VIEW TOUCH ${!S.lvTouch?'<span style="color:var(--accent);margin-left:18px">MENU STILL WORKS</span>':''}</div>
       <div class="m-row">
-        <div class="m-btn ${S.zoomRocker==='OFF'?'active':''}" onclick="S.zoomRocker='OFF';render()">OFF</div>
-        <div class="m-btn ${S.zoomRocker==='BASE ISO SWITCH'?'active':''}" onclick="S.zoomRocker='BASE ISO SWITCH';render()">BASE ISO SWITCH</div>
+        <div class="m-btn ${!S.lvTouch?'active':''}" onclick="S.lvTouch=false;render()">OFF</div>
+        <div class="m-btn ${S.lvTouch?'active':''}" onclick="S.lvTouch=true;render()">ON</div>
+      </div>
+      <div class="m-div"></div>
+      <div class="m-cap">TOUCH ACTION</div>
+      <div class="m-row">
+        ${['TOUCH AF','MOVE POINT','OFF'].map(x => `<div class="m-btn ${S.touchAct===x&&S.lvTouch?'active':''} ${!S.lvTouch?'disabled':''}" onclick="if(S.lvTouch){S.touchAct='${x}';render()}">${x}</div>`).join('')}
+      </div>
+      <div class="m-div"></div>
+      <div class="m-row gap-lg">
+        <div class="m-col"><div class="m-cap">SHUTTER + IRIS DIALS</div>
+          <div class="m-row">
+            <div class="m-btn ${S.dialRev==='NORMAL'?'active':''}" onclick="S.dialRev='NORMAL';render()">NORMAL</div>
+            <div class="m-btn ${S.dialRev==='REVERSE'?'active':''}" onclick="S.dialRev='REVERSE';render()">REVERSE</div>
+          </div>
+        </div>
+        <div class="m-col"><div class="m-cap">ZOOM ROCKER</div>
+          <div class="m-row">
+            <div class="m-btn ${S.zoomRocker==='OFF'?'active':''}" onclick="S.zoomRocker='OFF';render()">OFF</div>
+            <div class="m-btn ${S.zoomRocker==='BASE ISO SWITCH'?'active':''}" style="font-size:21px" onclick="S.zoomRocker='BASE ISO SWITCH';render()">BASE ISO SWITCH</div>
+          </div>
+        </div>
       </div>`;
   }
 
@@ -1416,11 +1432,22 @@ function renderMenuBody() {
     }
     if (sub === 'connections') {
       return `
+        <div class="m-cap">AIRPLANE MODE</div>
+        <div class="m-row">
+          <div class="m-btn ${!S.airplane?'active':''}" onclick="S.airplane=false;render()">OFF</div>
+          <div class="m-btn ${S.airplane?'active':''}" onclick="S.airplane=true;S.wifiMode='OFF';render()">ON</div>
+        </div>
+        <div class="m-div"></div>
         <div class="m-cap">WI-FI REMOTE CONTROL</div>
-        <div class="m-row"><div class="m-btn active">OFF</div><div class="m-btn">CAMERA WI-FI</div><div class="m-btn">JOIN NETWORK</div></div>
+        <div class="m-row">
+          ${['OFF','CAMERA WI-FI','JOIN NETWORK'].map(w => `<div class="m-btn ${S.wifiMode===w&&!S.airplane?'active':''} ${S.airplane?'disabled':''}" onclick="if(!S.airplane){S.wifiMode='${w}';render()}">${w}</div>`).join('')}
+        </div>
         <div class="m-div"></div>
         <div class="m-cap">BLUETOOTH</div>
-        <div class="m-row"><div class="m-btn active">ON</div><div class="m-btn">OFF</div></div>`;
+        <div class="m-row">
+          <div class="m-btn ${!S.btOn&&!S.airplane?'active':''} ${S.airplane?'disabled':''}" onclick="if(!S.airplane){S.btOn=false;render()}">OFF</div>
+          <div class="m-btn ${S.btOn&&!S.airplane?'active':''} ${S.airplane?'disabled':''}" onclick="if(!S.airplane){S.btOn=true;render()}">ON</div>
+        </div>`;
     }
     if (sub === 'timecode') {
       return `
@@ -1432,6 +1459,11 @@ function renderMenuBody() {
         <div class="m-cap">RECORD TC</div>
         <div class="m-row">
           ${['OFF','ON','ON + HDMI'].map(x => `<div class="m-btn ${S.recTc===x?'active':''}" onclick="S.recTc='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div style="display:flex;justify-content:space-between;font-size:22px;font-weight:700;color:var(--label);margin-top:12px">
+          <span>COUNT-UP: <b style="color:#fff">FREE RUN</b></span>
+          <span>DROP FRAME: <b style="color:#fff">NON-DROP</b></span>
         </div>`;
     }
     if (sub === 'settings') {
@@ -1485,6 +1517,10 @@ function renderModal() {
     title = `LENS 0${idx+1} — FOCAL LENGTH (MM)`;
     inner = `<div class="m-grid-4">${[16,20,24,28,30,35,40,50,75,85,105,135].map(mm => `
       <div class="m-btn ${cur===mm?'active':''}" onclick="S.lensBank[${idx}]=${mm};S.activeLensIdx=${idx};S.manualLens='${mm}MM';S.modal=null;render()">${mm} MM</div>`).join('')}</div>`;
+  } else if (S.modal === 'camid') {
+    title = 'CAMERA ID (A – Z)';
+    inner = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px">${'ABCDEFGHIJKLMNOPQRSTU'.split('').map(ch => `
+      <div class="m-btn ${S.camId===ch?'active':''}" style="min-height:68px" onclick="S.camId='${ch}';S.modal=null;render()">${ch}</div>`).join('')}</div>`;
   }
   return `<div class="m-modal-bg" onclick="if(event.target===this){S.modal=null;render()}">
     <div class="m-modal">
@@ -1538,6 +1574,14 @@ function renderPlayback() {
 function renderOsdDrawer() {
   if (!S.osd) return '';
   if (S.osd === 'exposure') {
+    if (S.codec !== 'R3D NE') {
+      return `<div class="osd-drawer">
+        <div class="osd-tile ${S.lutOn?'on':''}" onclick="S.lutOn=!S.lutOn;render()">VIEW<br>ASST</div>
+        <div class="osd-tile ${S.zebra?'on':''}" onclick="S.zebra=!S.zebra;render()">ZEBRA</div>
+        <div class="osd-tile ${S.scope==='hist'?'on':''}" onclick="S.scope=S.scope==='hist'?'off':'hist';render()">HIST</div>
+        <div class="osd-tile ${S.scope==='wfm'?'on':''}" onclick="S.scope=S.scope==='wfm'?'off':'wfm';render()">WFM</div>
+      </div>`;
+    }
     return `<div class="osd-drawer">
       <div class="osd-tile ${S.lutOn?'on':''}" onclick="S.lutOn=!S.lutOn;render()">${S.lutOn?'LUT ON':'LUT OFF'}</div>
       <div class="osd-tile ${S.elCine?'on':''}" onclick="toggleExposure('elCine')">EL CINE</div>
@@ -1545,6 +1589,13 @@ function renderOsdDrawer() {
       <div class="osd-tile ${S.zebra?'on':''}" onclick="S.zebra=!S.zebra;render()">ZEBRA</div>
       <div class="osd-tile ${S.scope==='hist'?'on':''}" onclick="S.scope=S.scope==='hist'?'off':'hist';render()">HIST</div>
       <div class="osd-tile ${S.scope==='wfm'?'on':''}" onclick="S.scope=S.scope==='wfm'?'off':'wfm';render()">WFM</div>
+    </div>`;
+  }
+  if (S.osd === 'audio') {
+    return `<div class="osd-drawer" style="padding:0 28px;align-items:center;gap:18px">
+      <div style="font-size:21px;font-weight:800;color:var(--accent);width:130px">AUDIO</div>
+      <div class="m-btn ${S.audMode==='AUTO'?'active':''}" style="flex:0 0 120px;min-height:60px;font-size:20px" onclick="S.audMode=S.audMode==='AUTO'?'MANUAL':'AUTO';render()">${S.audMode}</div>
+      <div style="flex:1">${renderSlider(S.audLvl, 0, 20, S.audLvl===0?'MUTE':S.audLvl, 'stepAudLvl', true)}</div>
     </div>`;
   }
   if (S.osd === 'tools') {
@@ -1672,7 +1723,7 @@ function renderLiveView() {
 
   const botHtml = `
     <div class="lv-bot osd-shadow">
-      ${isV ? `<div class="lv-audio-box" onclick="S.menu=true;S.topTab='record';S.sub.record='audio';render()">
+      ${isV ? `<div class="lv-audio-box" onclick="S.osd=S.osd==='audio'?null:'audio';render()">
         <div class="lv-audio-lbl">Ext</div>
         <div class="lv-bar-track"><div class="lv-bar-fill" style="width:${S.audAnimL}%"></div></div>
         <div class="lv-bar-track"><div class="lv-bar-fill" style="width:${S.audAnimR}%"></div></div>
