@@ -631,7 +631,8 @@ const S = {
   afSubject: 'AUTO', afWithout: true,
   afX: 640, afY: 410,
   afSpeed: 0, afApply: 'ALWAYS', fpm: 'NORMAL', trkSens: 4,
-  ibis: 'SPORT', manualLens: '30MM', distUnit: 'METERS',
+  ibis: 'STATIC', manualLens: '30MM', distUnit: 'METERS',
+  lensBank: [24, 30, 50, 85, 0, 0], activeLensIdx: 1, editLensIdx: 0,
   ringDir: 'NORMAL', ringRot: '180°', afOverride: '2S', ctlRing: 'APERTURE',
   // Record / Audio / Clip / Photo
   codec: 'R3D NE', proxy: 'OFF', res: '6K OG', fps: '50', qual: 'HQ',
@@ -1121,12 +1122,25 @@ function renderMenuBody() {
       return `
         <div class="m-cap">IBIS STABILIZATION</div>
         <div class="m-row">
-          ${['OFF','STATIC','PANNING','SPORT'].map(x => `<div class="m-btn ${S.ibis===x?'active':''}" onclick="S.ibis='${x}';render()">${x}</div>`).join('')}
+          ${['OFF','STATIC','PANNING'].map(x => `<div class="m-btn ${S.ibis===x?'active':''}" onclick="S.ibis='${x}';render()">${x}</div>`).join('')}
         </div>
         <div class="m-div"></div>
         <div class="m-cap">MANUAL LENSES</div>
-        <div class="m-row">
-          ${['NO LENS','24MM','30MM','50MM','85MM'].map(x => `<div class="m-btn ${S.manualLens===x?'active':''}" onclick="S.manualLens='${x}';render()">${x}</div>`).join('')}
+        <div class="m-grid-3">
+          ${S.lensBank.map((mm, i) => {
+            const act = mm > 0 && S.activeLensIdx === i;
+            const num = String(i + 1).padStart(2, '0');
+            return mm > 0 ? `
+              <div class="m-btn left ${act?'active':''}" style="padding:0">
+                <div style="flex:1;height:100%;display:flex;align-items:center;gap:18px;padding-left:20px" onclick="S.activeLensIdx=${i};S.manualLens='${mm}MM';render()">
+                  <span style="font-size:20px;opacity:.75">${num}</span><span>${mm} MM</span>
+                </div>
+                <div style="width:92px;height:100%;border-left:2px solid rgba(128,128,128,.35);display:grid;place-items:center;font-size:20px;color:${act?'#111':'var(--accent)'}" onclick="S.editLensIdx=${i};S.modal='editlens';render()">EDIT</div>
+              </div>` : `
+              <div class="m-btn" style="color:var(--label)" onclick="S.editLensIdx=${i};S.modal='editlens';render()">
+                <span style="font-size:20px;opacity:.65;margin-right:10px">${num}</span><span>+ ADD</span>
+              </div>`;
+          }).join('')}
         </div>
         <div class="m-div"></div>
         <div class="m-row gap-lg">
@@ -1418,6 +1432,11 @@ function renderModal() {
     title = 'DESQUEEZE RATIO (0.50X – 4.00X)';
     inner = `<div class="m-grid-3">${[0.75,1.00,1.33,1.50,1.60,1.80,2.00,2.50,3.00].map(r => `
       <div class="m-btn ${Math.abs(S.desqRatio-r)<0.01?'active':''}" onclick="S.desqRatio=${r};S.modal=null;render()">${r.toFixed(2)}X</div>`).join('')}</div>`;
+  } else if (S.modal === 'editlens') {
+    const idx = S.editLensIdx, cur = S.lensBank[idx];
+    title = `LENS 0${idx+1} — FOCAL LENGTH (MM)`;
+    inner = `<div class="m-grid-4">${[16,20,24,28,30,35,40,50,75,85,105,135].map(mm => `
+      <div class="m-btn ${cur===mm?'active':''}" onclick="S.lensBank[${idx}]=${mm};S.activeLensIdx=${idx};S.manualLens='${mm}MM';S.modal=null;render()">${mm} MM</div>`).join('')}</div>`;
   }
   return `<div class="m-modal-bg" onclick="if(event.target===this){S.modal=null;render()}">
     <div class="m-modal">
