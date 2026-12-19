@@ -620,7 +620,7 @@ const S = {
   zebra: false, zebraPct: 97, zebraPat: 1, zebraCol: 'RED',
   scope: 'hist', // 'off' | 'hist' | 'wfm'
   peaking: false, peakCol: 'RED', peakInt: 'MID',
-  guideOn: false, guideRatio: '2.39:1', gridOn: false, gridType: '3X3',
+  guideOn: false, guideRatio: '2.39:1', gridOn: true, gridType: '3X3', gridPreview: false,
   horizon: false, desqOn: false, desqRatio: 1.33,
   lcdBright: 0, lcdBA: 0, lcdMG: 0, accent: 'yellow',
   mfGuide: false, recFrame: true, tally: true,
@@ -868,6 +868,34 @@ function drawScope(canvas) {
   if (S.lutOn) {
     ctx.fillStyle = '#ef4444'; ctx.fillRect(w - 32, h - 18, 12, 12);
     ctx.fillStyle = '#ef4444'; ctx.fillRect(w - 16, 6, 12, 22);
+  }
+}
+
+function drawGridOverlay(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  // 2.39:1 guide letterbox
+  const bar = Math.round(h * 0.16);
+  ctx.fillStyle = 'rgba(0,0,0,.46)';
+  ctx.fillRect(0, 0, w, bar);
+  ctx.fillRect(0, h - bar, w, bar);
+  ctx.strokeStyle = 'rgba(255,255,255,.72)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, bar); ctx.lineTo(w, bar); ctx.moveTo(0, h - bar); ctx.lineTo(w, h - bar); ctx.stroke();
+  if (!S.gridOn) return;
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+  if (S.gridType === 'CENTER') {
+    const cx = w / 2, cy = h / 2, r = 18;
+    ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+  } else {
+    const top = S.gridType === '3X3 GUIDE 1' ? bar : 0;
+    const bot = S.gridType === '3X3 GUIDE 1' ? h - bar : h;
+    const gh = bot - top;
+    ctx.beginPath();
+    ctx.moveTo(w / 3, top); ctx.lineTo(w / 3, bot);
+    ctx.moveTo(2 * w / 3, top); ctx.lineTo(2 * w / 3, bot);
+    ctx.moveTo(0, top + gh / 3); ctx.lineTo(w, top + gh / 3);
+    ctx.moveTo(0, top + 2 * gh / 3); ctx.lineTo(w, top + 2 * gh / 3);
+    ctx.stroke();
   }
 }
 
@@ -1263,14 +1291,25 @@ function renderMenuBody() {
     }
     if (sub === 'grid') {
       return `
-        <div class="m-cap">FRAME GUIDE 1</div>
-        <div class="m-row">
-          ${['OFF','16:9','1.85:1','2:1','2.39:1','9:16','1:1'].map(r => `<div class="m-btn ${S.guideRatio===r?'active':''}" onclick="S.guideRatio='${r}';S.guideOn=(r!=='OFF');render()">${r}</div>`).join('')}
-        </div>
-        <div class="m-div"></div>
-        <div class="m-cap">GRID TYPE</div>
-        <div class="m-row">
-          ${['OFF','3X3','3X3 GUIDE 1','4X4'].map(g => `<div class="m-btn ${S.gridType===g?'active':''}" onclick="S.gridType='${g}';S.gridOn=(g!=='OFF');render()">${g}</div>`).join('')}
+        <div style="display:flex;gap:40px;height:100%">
+          <div style="width:680px;display:flex;flex-direction:column">
+            <div class="m-cap">PREVIEW GUIDE 1 / ${S.guideRatio}</div>
+            <div style="position:relative;width:680px;height:426px;background:#000;border:2px solid #2b2e35;cursor:pointer;overflow:hidden" onclick="S.gridPreview=true;render()">
+              <canvas id="gridPrevCanvas" width="680" height="426" style="width:100%;height:100%;display:block"></canvas>
+            </div>
+            <div class="m-cap" style="margin-top:16px">CROPPED PREVIEW. TAP TO EXPAND.</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column">
+            <div class="m-cap">GRID</div>
+            <div class="m-row">
+              <div class="m-btn ${!S.gridOn?'active':''}" onclick="S.gridOn=false;render()">OFF</div>
+              <div class="m-btn ${S.gridOn?'active':''}" onclick="S.gridOn=true;render()">ON</div>
+            </div>
+            <div class="m-cap" style="margin-top:34px">GRID TYPE</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              ${['3X3','3X3 GUIDE 1','CENTER'].map(g => `<div class="m-btn ${S.gridType===g?'active':''}" onclick="S.gridType='${g}';S.gridOn=true;render()">${g}</div>`).join('')}
+            </div>
+          </div>
         </div>`;
     }
     if (sub === 'hdmi') {
@@ -1678,6 +1717,18 @@ function render() {
     if (lv) drawSceneCanvas(lv, { zebra: S.zebra, peaking: S.peaking });
     const sc = document.getElementById('scopeCanvas');
     if (sc) drawScope(sc);
+  } else if (S.topTab === 'monitor' && S.sub.monitor === 'grid' && S.gridPreview) {
+    stage.innerHTML = `
+      <div style="position:relative;width:1280px;height:800px;background:#000">
+        <canvas id="gridFullCanvas" width="1280" height="706" style="width:1280px;height:706px;display:block"></canvas>
+        <div class="menu-footer" style="padding:12px 16px;gap:12px;align-items:center">
+          <div class="m-btn ${S.gridOn?'active':''}" style="min-height:68px;flex:0 0 180px;font-size:21px" onclick="S.gridOn=!S.gridOn;render()">${S.gridOn?'GRID ON':'GRID OFF'}</div>
+          ${['3X3','3X3 GUIDE 1','CENTER'].map(g => `<div class="m-btn ${S.gridType===g?'active':''}" style="min-height:68px;font-size:21px" onclick="S.gridType='${g}';S.gridOn=true;render()">${g}</div>`).join('')}
+          <div class="m-btn" style="min-height:68px;flex:0 0 220px;font-size:22px" onclick="S.gridPreview=false;render()">BACK</div>
+        </div>
+      </div>`;
+    const fc = document.getElementById('gridFullCanvas');
+    if (fc) { drawSceneCanvas(fc, { lut: S.lutOn }); drawGridOverlay(fc); }
   } else {
     const footers = {
       record:   [['video','VIDEO'],['clip','CLIP NAME'],['audio','AUDIO'],['photo','PHOTO']],
@@ -1700,6 +1751,8 @@ function render() {
       const pbCv = document.getElementById('pbCanvas');
       if (pbCv) drawSceneCanvas(pbCv, { lut: true, el: false, fc: false, hue: CLIPS[S.pbIdx].hue });
     }
+    const gp = document.getElementById('gridPrevCanvas');
+    if (gp) { drawSceneCanvas(gp, { lut: S.lutOn }); drawGridOverlay(gp); }
   }
   rescale();
 }
