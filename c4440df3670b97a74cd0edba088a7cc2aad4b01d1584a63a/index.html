@@ -640,6 +640,7 @@ const S = {
   photoFmt: 'RAW', photoPri: 'CFEXPRESS', photoSec: 'OVERFLOW', photoRev: 'OFF', photoSnd: 'OFF',
   // HDMI / System
   hdmiClean: 'OFF', hdmiMirror: 'OFF', hdmiTrig: 'ON',
+  zoomRocker: 'BASE ISO SWITCH',
   standby: 'OFF', battPct: 87, usbPd: false,
   tcSrc: 'INTERNAL', recTc: 'ON',
   // Playback
@@ -1301,8 +1302,11 @@ function renderMenuBody() {
       <div class="m-cap">MAIN & SUB DIALS</div>
       <div class="m-row"><div class="m-btn active">SHUTTER + IRIS</div><div class="m-btn">IRIS + SHUTTER</div></div>
       <div class="m-div"></div>
-      <div class="m-cap">ZOOM LEVER</div>
-      <div class="m-row"><div class="m-btn active">POWER ZOOM</div><div class="m-btn">ISO</div><div class="m-btn">OFF</div></div>`;
+      <div class="m-cap">ZOOM ROCKER</div>
+      <div class="m-row">
+        <div class="m-btn ${S.zoomRocker==='OFF'?'active':''}" onclick="S.zoomRocker='OFF';render()">OFF</div>
+        <div class="m-btn ${S.zoomRocker==='BASE ISO SWITCH'?'active':''}" onclick="S.zoomRocker='BASE ISO SWITCH';render()">BASE ISO SWITCH</div>
+      </div>`;
   }
 
   if (t === 'system') {
