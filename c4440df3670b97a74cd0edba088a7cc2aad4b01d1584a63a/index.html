@@ -644,7 +644,7 @@ const S = {
   afSubject: 'AUTO', afWithout: true,
   afX: 640, afY: 410,
   afSpeed: 0, afApply: 'ALWAYS', fpm: 'NORMAL', trkSens: 4,
-  ibis: 'STATIC', manualLens: '30MM', distUnit: 'METERS',
+  ibis: 'STATIC', manualLens: '30mm', distUnit: 'METERS',
   lensBank: [24, 30, 50, 85, 0, 0], activeLensIdx: 1, editLensIdx: 0,
   ringDir: 'NORMAL', ringRot: '180°', afOverride: '2S', ctlRing: 'APERTURE',
   // Record / Audio / Clip / Photo
@@ -1177,7 +1177,7 @@ function renderMenuBody() {
             const num = String(i + 1).padStart(2, '0');
             return mm > 0 ? `
               <div class="m-btn left ${act?'active':''}" style="padding:0">
-                <div style="flex:1;height:100%;display:flex;align-items:center;gap:18px;padding-left:20px" onclick="S.activeLensIdx=${i};S.manualLens='${mm}MM';render()">
+                <div style="flex:1;height:100%;display:flex;align-items:center;gap:18px;padding-left:20px" onclick="S.activeLensIdx=${i};S.manualLens='${mm}mm';render()">
                   <span style="font-size:20px;opacity:.75">${num}</span><span>${mm} MM</span>
                 </div>
                 <div style="width:92px;height:100%;border-left:2px solid rgba(128,128,128,.35);display:grid;place-items:center;font-size:20px;color:${act?'#111':'var(--accent)'}" onclick="S.editLensIdx=${i};S.modal='editlens';render()">EDIT</div>
@@ -1530,7 +1530,7 @@ function renderModal() {
     const idx = S.editLensIdx, cur = S.lensBank[idx];
     title = `LENS 0${idx+1} — FOCAL LENGTH (MM)`;
     inner = `<div class="m-grid-4">${[16,20,24,28,30,35,40,50,75,85,105,135].map(mm => `
-      <div class="m-btn ${cur===mm?'active':''}" onclick="S.lensBank[${idx}]=${mm};S.activeLensIdx=${idx};S.manualLens='${mm}MM';S.modal=null;render()">${mm} MM</div>`).join('')}</div>`;
+      <div class="m-btn ${cur===mm?'active':''}" onclick="S.lensBank[${idx}]=${mm};S.activeLensIdx=${idx};S.manualLens='${mm}mm';S.modal=null;render()">${mm} MM</div>`).join('')}</div>`;
   } else if (S.modal === 'camid') {
     title = 'CAMERA ID (A – Z)';
     inner = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px">${'ABCDEFGHIJKLMNOPQRSTU'.split('').map(ch => `
@@ -1754,7 +1754,7 @@ function renderLiveView() {
       </div>
       <div class="lv-stat" style="left:${photoRight?980:658}px" onclick="S.menu=true;S.topTab='system';S.sub.system='media';render()">
         <span class="lv-stat-lbl">Card</span>
-        <span class="lv-stat-val">${isV?'18M':'2.2K'}</span>
+        <span class="lv-stat-val">${isV?'18m':'2.2k'}</span>
       </div>
       <div class="lv-stat" style="left:${photoRight?1170:822}px" onclick="S.menu=true;S.topTab='system';S.sub.system='camera';render()">
         <span class="lv-stat-lbl">Batt</span>
