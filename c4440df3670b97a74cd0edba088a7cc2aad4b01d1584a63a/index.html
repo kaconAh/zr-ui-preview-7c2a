@@ -481,6 +481,19 @@
     font-size: 20px; line-height: 1.55; z-index: 15;
   }
 
+  /* Minimal Cine Pro OSD (Varianta A) */
+  .min-bar {
+    position: absolute; left: 0; right: 0; height: 50px; background: rgba(11,12,15,.88);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    z-index: 20; pointer-events: none;
+  }
+  .min-bar.top { top: 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .min-bar.bot { bottom: 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .min-pair { display: flex; align-items: baseline; gap: 8px; }
+  .min-k { font-size: 16px; font-weight: 700; color: #9fa4b0; }
+  .min-v { font-size: 24px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .min-dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+
   .hint-bar {
     width: min(var(--rig-w), 96vw); margin-top: 12px;
     font-size: 12px; color: var(--muted); text-align: center;
@@ -499,7 +512,7 @@
     <button class="tb-btn active" id="btnVideo" onclick="setMode('video')">VIDEO</button>
     <button class="tb-btn" id="btnPhoto" onclick="setMode('photo')">PHOTO</button>
     <button class="tb-btn" id="btnRec" onclick="toggleRec()">● REC</button>
-    <button class="tb-btn" id="btnClean" onclick="toggleClean()">CLEAN OSD</button>
+    <button class="tb-btn" id="btnClean" onclick="toggleClean()">OSD: BMD</button>
     <button class="tb-btn active" id="btnS1" onclick="setSize(760)">1× Size</button>
     <button class="tb-btn" id="btnS2" onclick="setSize(940)">1.25×</button>
   </div>
@@ -601,7 +614,7 @@ const CLIPS = [
 const S = {
   mode: 'video', // 'video' | 'photo'
   rec: false,
-  clean: false,
+  osdMode: 0,    // 0 BMD Touch | 1 Cine Minimal | 2 Clean
   osd: null,     // null | 'exposure' | 'tools' | 'shutter' | 'aperture' | 'iso' | 'wb' | 'audio' | 'lcd'
   menu: false,
   topTab: 'record', // record | playback | focus | monitor | controls | system
@@ -687,7 +700,7 @@ function toggleRec() {
   S.rec = !S.rec; S.menu = false; S.osd = null;
   render();
 }
-function toggleClean() { if (!S.menu) { S.clean = !S.clean; S.osd = null; render(); } }
+function toggleClean() { if (!S.menu) { S.osdMode = (S.osdMode + 1) % 3; S.osd = null; render(); } }
 function toggleMenu() { S.menu = !S.menu; S.modal = null; S.osd = null; render(); }
 function openPlayback() { S.menu = true; S.topTab = 'playback'; S.modal = null; S.osd = null; render(); }
 function toggleExposure(k) {
@@ -1774,6 +1787,30 @@ function renderLiveView() {
     ${g2 ? `<rect x="${g2.x}" y="${g2.y}" width="${g2.w}" height="${g2.h}" fill="none" stroke="rgba(238,217,91,.85)" stroke-width="2" stroke-dasharray="10 6"/>` : ''}
   </svg>` : '';
 
+  const minimalHtml = `
+    <div class="min-bar top">
+      <div class="min-pair"><span class="min-k">Format</span><span class="min-v">${isV?(S.codec==='R3D NE'?S.res:'H.265'):'Photo'}</span></div>
+      <div class="min-pair"><span class="min-k">FPS</span><span class="min-v">${S.fps}.00</span></div>
+      <div class="min-pair"><span class="min-k">Shutter</span><span class="min-v">${isV?S.shutterV:S.shutterP}</span></div>
+      <div class="min-pair"><span class="min-k">Iris</span><span class="min-v">${S.aperture}</span></div>
+      <div class="min-pair"><span class="min-k">${isV&&S.codec==='R3D NE'?'EL':'ISO'}</span><span class="min-v">${S.iso}</span></div>
+      <div class="min-pair"><span class="min-k">WB</span><span class="min-v">${S.wb}</span></div>
+      <div class="min-pair"><span class="min-k">LUT</span><span class="min-v" style="color:${S.lutOn||S.elCine||S.falseColor?'var(--accent)':'#fff'}">${S.elCine?'EL':S.falseColor?'FC':S.lutOn?'709':'Off'}</span></div>
+    </div>
+    <div class="min-bar bot">
+      ${isV ? `<div class="min-pair" style="align-items:center;gap:10px"><span class="min-k">Ext</span>
+        <div style="width:112px;display:flex;flex-direction:column;gap:4px">
+          <div class="lv-bar-track" style="height:6px;margin:0"><div class="lv-bar-fill" style="width:${S.audAnimL}%"></div></div>
+          <div class="lv-bar-track" style="height:6px;margin:0"><div class="lv-bar-fill" style="width:${S.audAnimR}%"></div></div>
+        </div></div>` : ''}
+      <div class="min-pair"><span class="min-k">Lens</span><span class="min-v">${S.manualLens==='NO LENS'?'--':S.manualLens}</span></div>
+      <div class="min-pair"><span class="min-k">AF</span><span class="min-v">${isV?(S.afModeV==='AF'?'AF-F':'MF'):S.afModeP}</span></div>
+      <div class="min-pair"><span class="min-dot" style="background:${S.rec?'#ff2b2b':'#35e065'}"></span><span class="min-v" style="color:${S.rec?'#ff2b2b':'#35e065'}">${S.rec?'REC':'STBY'}</span></div>
+      <div class="min-pair"><span class="min-k">Card</span><span class="min-v">${isV?'18m':'2.2K'}</span></div>
+      <div class="min-pair"><span class="min-k">Batt</span><span class="min-v" style="color:${S.usbPd?'var(--accent)':'#fff'}">${S.usbPd?'USB-PD':S.battPct+'%'}</span></div>
+      ${isV ? `<div class="min-pair"><span class="min-k">TC</span><span class="min-v" id="lvTcVal" style="color:${S.rec?'#ff3b3b':'#fff'}">${tcStr}</span></div>` : ''}
+    </div>`;
+
   return `
     <canvas class="lv-scene" id="lvCanvas" width="1280" height="800"
       style="${S.desqOn ? `transform:scaleY(${(1/S.desqRatio).toFixed(3)})` : ''}"
@@ -1784,7 +1821,7 @@ function renderLiveView() {
     ${S.rec && S.recFrame ? '<div class="rec-frame"></div>' : ''}
     <div class="af-box" style="left:${S.afX}px;top:${S.afY}px;border-color:${afColor}"></div>
     ${S.mfGuide ? '<div class="mf-guide-pill">MF &nbsp; 2.4m &nbsp; ◀ ● ▶</div>' : ''}
-    ${!S.clean ? topHtml + botHtml + renderOsdDrawer() : ''}
+    ${S.osdMode === 0 ? topHtml + botHtml + renderOsdDrawer() : S.osdMode === 1 ? minimalHtml : ''}
   `;
 }
 
@@ -1801,7 +1838,9 @@ function render() {
   document.getElementById('tallyLed').classList.toggle('rec', S.rec && S.tally);
   document.getElementById('cardLed').classList.toggle('on', S.rec);
   document.getElementById('btnRec').classList.toggle('rec-on', S.rec);
-  document.getElementById('btnClean').classList.toggle('active', S.clean);
+  const cb = document.getElementById('btnClean');
+  cb.classList.toggle('active', S.osdMode !== 0);
+  cb.textContent = S.osdMode === 0 ? 'OSD: BMD' : S.osdMode === 1 ? 'OSD: MINIMAL' : 'OSD: CLEAN';
 
   const stage = document.getElementById('lcdStage');
   if (!S.menu) {
@@ -1861,7 +1900,7 @@ setInterval(() => {
     const p = n => String(n).padStart(2, '0');
     tcEl.textContent = `${p(Math.floor(S.tcSec/3600)%24)}:${p(Math.floor(S.tcSec/60)%60)}:${p(S.tcSec%60)}:${p(S.tcFr)}`;
   }
-  if ((!S.menu && S.mode === 'video' && !S.clean) || (S.menu && S.topTab === 'record' && S.sub.record === 'audio')) {
+  if ((!S.menu && S.mode === 'video' && S.osdMode !== 2) || (S.menu && S.topTab === 'record' && S.sub.record === 'audio')) {
     document.querySelectorAll('.lv-bar-fill').forEach((el, i) => {
       el.style.width = (i % 2 === 0 ? S.audAnimL : S.audAnimR) + '%';
     });
