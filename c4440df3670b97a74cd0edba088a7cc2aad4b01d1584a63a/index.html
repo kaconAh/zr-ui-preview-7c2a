@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Nikon ZR — Cine Pro UI Preview (pt30)</title>
+<style>
+  :root {
+    --bg: #e9e7e2;
+    --ink: #1e2024;
+    --muted: #6c7078;
+    --accent: #eed95b;
+    --accent-ink: #111;
+    --bar: #191a1e;
+    --dark: #0b0c0e;
+    --btn: #25272d;
+    --btn-bd: #3d4049;
+    --label: #9fa4b0;
+    --red: #e53935;
+    --rig-w: 760px;
+  }
+  body.mono { --accent: #f3f4f6; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: radial-gradient(circle at 50% 25%, #f2f0ec 0%, #dcd9d2 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px 14px 28px;
+  }
+
+  /* Compact top toolbar above camera */
+  .toolbar {
+    width: min(var(--rig-w), 96vw);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted);
+  }
+  .tb-title { font-weight: 700; color: var(--ink); letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+  .tb-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: #1b1d22; color: #eed95b; letter-spacing: .06em;
+  }
+  .tb-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tb-btn {
+    border: 1px solid rgba(0,0,0,.14); background: rgba(255,255,255,.78);
+    color: #202227; font-size: 11.5px; font-weight: 600;
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .tb-btn:hover { background: #fff; border-color: rgba(0,0,0,.28); }
+  .tb-btn.active { background: #1c1e24; color: #eed95b; border-color: #1c1e24; }
+  .tb-btn.rec-on { background: #d92626; color: #fff; border-color: #b71c1c; }
+
+  /* Fixed realistic Nikon ZR camera rig */
+  .zr-rig {
+    width: min(var(--rig-w), 96vw);
+    display: flex; flex-direction: column;
+    filter: drop-shadow(0 24px 38px rgba(0,0,0,.32)) drop-shadow(0 5px 12px rgba(0,0,0,.18));
+    transition: width .2s ease;
+  }
+  .zr-top-silhouette {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 0 32px 0 185px; height: 14px;
+  }
+  .sil-left, .sil-right { display: flex; align-items: flex-end; gap: 7px; }
+  .sil-hotshoe {
+    width: 86px; height: 8px; border-radius: 3px 3px 0 0;
+    background: linear-gradient(180deg, #747882, #25272c);
+    border: 1px solid #151619; border-bottom: 0; padding: 2px 9px 0;
+  }
+  .sil-shoe-rail { height: 2.5px; background: linear-gradient(90deg, #9fa4b0, #eceef4, #8f94a0); border-radius: 1px; }
+  .sil-cap {
+    width: 21px; height: 5px; border-radius: 3px 3px 0 0;
+    border: 1px solid #141518; border-bottom: 0;
+    background: linear-gradient(180deg, #4b4e57, #25272c); cursor: pointer; padding: 0;
+  }
+  .sil-cap:hover { background: #646875; }
+  .sil-shutter-assembly {
+    width: 60px; height: 12px; margin-left: 6px; border-radius: 6px 6px 0 0;
+    background: linear-gradient(90deg, #222429, #4a4e58 46%, #1f2126);
+    border: 1px solid #121316; border-bottom: 0; display: flex; justify-content: center;
+  }
+  .sil-shutter-cap {
+    width: 36px; height: 6px; margin-top: -4px; border-radius: 5px 5px 0 0;
+    border: 1px solid #18191d; border-bottom: 0;
+    background: linear-gradient(90deg, #3c3f47, #6d717d 48%, #34373e);
+    box-shadow: inset 0 1px 0 #d92626; cursor: pointer;
+  }
+
+  .zr-chassis {
+    display: grid; grid-template-columns: 30px minmax(0, 1fr) 122px;
+    align-items: stretch; border-radius: 12px 14px 16px 16px;
+    background:
+      radial-gradient(rgba(255,255,255,.028) 1px, transparent 1.4px) 0 0 / 4px 4px,
+      linear-gradient(180deg, #2f3137 0%, #1d1f23 8%, #17181c 92%, #101114 100%);
+    border: 1.5px solid #0d0e11;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.15), inset 0 -3px 6px rgba(0,0,0,.8);
+    overflow: hidden; color: #eceef3;
+  }
+  .zr-hinge { display: flex; flex-direction: column; background: #141518; border-right: 1.5px solid #0b0c0e; }
+  .hinge-seg {
+    background: linear-gradient(90deg, #1b1c20, #32353d 38%, #1f2126 82%, #131417);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .hinge-seg.top { height: 62px; border-bottom: 2px solid #090a0c; }
+  .hinge-seg.mid { flex: 1; border-bottom: 2px solid #090a0c; }
+  .hinge-seg.bot { height: 58px; }
+
+  .zr-center-col { display: flex; flex-direction: column; padding: 0 0 9px 7px; }
+  .zr-rear-top-bevel { height: 22px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 8px; }
+  .bevel-finger-slot {
+    width: 72px; height: 9px; border-radius: 4px 4px 0 0;
+    background: #141519; border: 1px solid #2b2e36; border-bottom: 0; margin-top: 8px;
+  }
+  .zr-brand-mark { font-size: 9px; font-weight: 800; letter-spacing: .18em; color: #7a7f8c; }
+  .zr-brand-mark b { color: #e03131; }
+
+  .zr-monitor-housing {
+    position: relative; padding: 5px; border-radius: 7px;
+    background: linear-gradient(180deg, #222429, #15161a);
+    border: 1.5px solid #0a0b0d;
+    box-shadow: 0 4px 14px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .zr-monitor-glass {
+    position: relative; background: #07080a; border-radius: 4px;
+    padding: 8px 8px 3px; border: 1px solid #000;
+  }
+  .zr-tally {
+    position: absolute; top: 3px; right: 10px; width: 10px; height: 3.5px;
+    border-radius: 2px; background: #2b1517; transition: background .15s, box-shadow .15s;
+  }
+  .zr-tally.rec { background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a; }
+
+  .zr-lcd-viewport {
+    position: relative; width: 100%; aspect-ratio: 16 / 10;
+    background: #000; border-radius: 2px; overflow: hidden;
+  }
+  .lcd-stage {
+    position: absolute; left: 0; top: 0; width: 1280px; height: 800px;
+    transform-origin: 0 0; overflow: hidden; background: #000;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #fff;
+  }
+  .lcd-glare {
+    position: absolute; inset: 0; pointer-events: none; z-index: 90;
+    background: linear-gradient(125deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,0) 38%);
+  }
+  .monitor-chin { height: 12px; }
+
+  /* Right camera column */
+  .zr-right-col { display: flex; flex-direction: column; padding: 5px 0 0 7px; }
+  .rear-dial-housing { padding: 0 10px 6px 3px; }
+  .rear-dial-slot {
+    display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    padding: 3px; border-radius: 5px; background: #0c0d10;
+    border: 1px solid #2b2e36; box-shadow: inset 0 2px 5px rgba(0,0,0,.9);
+  }
+  .knurl-wheel {
+    flex: 1; height: 12px; border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #525662 0px, #525662 2px, #1b1d22 2px, #1b1d22 4px);
+    border: 1px solid #090a0c;
+  }
+  .knurl-step {
+    border: 0; background: #22242b; color: #cfd3de; width: 15px; height: 15px;
+    border-radius: 3px; font-size: 12px; line-height: 1; cursor: pointer; padding: 0;
+  }
+  .knurl-step:hover { background: #3b3e49; color: #fff; }
+  .zr-grip-zone { flex: 1; display: flex; flex-direction: column; }
+  .zr-honeycomb-upper, .zr-honeycomb-lip {
+    background:
+      radial-gradient(circle, #0c0d10 2px, transparent 2.4px) 0 0 / 7px 6px,
+      radial-gradient(circle, #0c0d10 2px, transparent 2.4px) 3.5px 3px / 7px 6px,
+      radial-gradient(circle, rgba(255,255,255,.065) 2px, transparent 2.6px) 0 .7px / 7px 6px,
+      linear-gradient(90deg, #202227, #262930 60%, #191b1f);
+    border-top: 1.5px solid #0d0e11; border-left: 1.5px solid #0d0e11;
+    box-shadow: inset 2px 2px 5px rgba(0,0,0,.6);
+  }
+  .zr-honeycomb-upper {
+    height: 100px; border-radius: 9px 0 0 9px; position: relative;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 9px;
+  }
+  .red-grip-slash {
+    width: 3.5px; height: 36px; border-radius: 2px;
+    background: linear-gradient(180deg, #ef233c, #a41623);
+    box-shadow: 0 0 6px rgba(239,35,60,.3);
+  }
+  .zr-lower-right { flex: 1; display: grid; grid-template-columns: 1fr 24px; align-items: stretch; }
+  .zr-honeycomb-lip { border-top: 0; border-radius: 0 0 0 7px; margin-bottom: 8px; }
+  .zr-three-btn-stack {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-evenly; padding: 6px 3px 8px 0;
+  }
+  .zr-joystick {
+    display: grid; grid-template-columns: 15px 22px 15px; grid-template-rows: 15px 22px 15px;
+    gap: 1px; padding: 3px; border-radius: 50%;
+    background: radial-gradient(circle, #2a2c33, #121317);
+    border: 2px solid #0e0f12; box-shadow: 0 3px 7px rgba(0,0,0,.65);
+  }
+  .joy-dir {
+    border: 0; background: transparent; color: #8f94a0; font-size: 7px;
+    cursor: pointer; padding: 0; display: grid; place-items: center; border-radius: 3px;
+  }
+  .joy-dir:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .joy-hat {
+    grid-column: 2; grid-row: 2; border-radius: 50%; border: 1.5px solid #454954;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.1) 0 1.5px, transparent 1.5px 4px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,.55) 0 1.5px, transparent 1.5px 4px),
+      radial-gradient(circle at 40% 35%, #454954, #22242a);
+    cursor: pointer; padding: 0;
+  }
+  .joy-dir.up { grid-column: 2; grid-row: 1; }
+  .joy-dir.left { grid-column: 1; grid-row: 2; }
+  .joy-dir.right { grid-column: 3; grid-row: 2; }
+  .joy-dir.down { grid-column: 2; grid-row: 3; }
+  .zr-round-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 2px solid #0c0d10;
+    background: radial-gradient(circle at 38% 32%, #3a3d45, #1f2127 72%, #17181c);
+    color: #eef0f5; cursor: pointer; padding: 0; display: grid; place-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,.65), inset 0 1px 1px rgba(255,255,255,.16);
+  }
+  .zr-round-btn:hover { filter: brightness(1.18); }
+  .zr-round-btn:active { background: var(--accent); color: #111; }
+  .bars-icon { display: flex; flex-direction: column; gap: 2.5px; width: 12px; }
+  .bars-icon i { display: block; height: 1.6px; background: currentColor; border-radius: 1px; }
+  .play-box {
+    display: inline-grid; place-items: center; width: 15px; height: 11px;
+    border: 1.4px solid currentColor; border-radius: 2px; font-size: 6.5px; line-height: 1;
+  }
+  .card-led { width: 6px; height: 6px; border-radius: 50%; background: #23262d; border: 1px solid #0e1013; }
+  .card-led.on { background: #38d96c; box-shadow: 0 0 7px rgba(56,217,108,.8); }
+
+  /* ==================== 1280x800 FIRMWARE UI ==================== */
+  .lv-scene {
+    position: absolute; inset: 0; width: 1280px; height: 800px; cursor: crosshair;
+  }
+  .osd-shadow { text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.95), 1px 0 2px #000, -1px 0 2px #000; }
+
+  /* Live view top bar */
+  .lv-top {
+    position: absolute; top: 0; left: 0; width: 1280px; height: 100px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; z-index: 20;
+  }
+  .lv-top-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; padding: 6px 14px; border-radius: 6px; min-width: 115px;
+    position: relative;
+  }
+  .lv-top-item:hover { background: rgba(255,255,255,.08); }
+  .lv-top-lbl { font-size: 20px; font-weight: 700; letter-spacing: .04em; color: #fff; opacity: .94; }
+  .lv-top-val { font-size: 35px; font-weight: 800; letter-spacing: .02em; color: #fff; line-height: 1.1; }
+  .lv-top-item.active .lv-top-lbl, .lv-top-item.active .lv-top-val { color: var(--accent); }
+  .lv-top-item.active::after {
+    content: ""; position: absolute; bottom: 0; left: 16px; right: 16px; height: 4px; background: var(--accent);
+  }
+  .lv-rec-dot {
+    display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: #ff2b2b;
+    margin-right: 10px; box-shadow: 0 0 10px #ff2b2b; vertical-align: middle;
+  }
+
+  /* Live view bottom bar */
+  .lv-bot {
+    position: absolute; bottom: 0; left: 0; width: 1280px; height: 108px;
+    z-index: 20; pointer-events: none;
+  }
+  .lv-bot > * { pointer-events: auto; }
+  .lv-audio-box {
+    position: absolute; left: 22px; top: 18px; width: 204px; height: 74px;
+    background: rgba(14,15,18,.78); border: 1px solid rgba(255,255,255,.15);
+    padding: 8px 10px; cursor: pointer;
+  }
+  .lv-audio-lbl { font-size: 17px; font-weight: 800; letter-spacing: .05em; color: #fff; margin-bottom: 6px; }
+  .lv-bar-track { height: 10px; background: #363940; margin-bottom: 6px; position: relative; overflow: hidden; }
+  .lv-bar-fill { height: 100%; background: linear-gradient(90deg, #35e065 0%, #35e065 72%, #e8c735 72%, #e8c735 90%, #e53935 90%); transition: width .12s; }
+
+  .lv-stat {
+    position: absolute; top: 16px; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; cursor: pointer;
+  }
+  .lv-stat-lbl { font-size: 18px; font-weight: 700; letter-spacing: .06em; color: #fff; height: 22px; }
+  .lv-stat-val { font-size: 35px; font-weight: 800; letter-spacing: .01em; color: #fff; line-height: 1.1; }
+  .lv-stat-val.gold { color: var(--accent); }
+
+  .lv-scope-box {
+    position: absolute; left: 892px; top: 16px; width: 376px; height: 86px;
+    background: rgba(14,15,18,.84); border: 1px solid rgba(255,255,255,.2);
+    cursor: pointer; overflow: hidden;
+  }
+
+  /* OSD floating drawer (EXPOSURE / TOOLS / SHUTTER / ISO / WB / AUDIO) */
+  .osd-drawer {
+    position: absolute; left: 0; bottom: 112px; width: 1280px; height: 100px;
+    background: rgba(14,15,18,.90); border-top: 1px solid rgba(255,255,255,.16);
+    border-bottom: 1px solid rgba(255,255,255,.16);
+    display: flex; align-items: stretch; z-index: 30;
+  }
+  .osd-tile {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 23px; font-weight: 800; letter-spacing: .02em; color: #fff;
+    cursor: pointer; position: relative; text-align: center; line-height: 1.15;
+    padding: 0 4px;
+  }
+  .osd-tile:hover { background: rgba(255,255,255,.07); }
+  .osd-tile.on { color: var(--accent); }
+  .osd-tile.on::after {
+    content: ""; position: absolute; bottom: 4px; left: 14%; right: 14%; height: 5px; background: var(--accent);
+  }
+  .osd-tile.small { font-size: 20px; }
+
+  /* REC frame & overlays */
+  .rec-frame {
+    position: absolute; inset: 0; border: 8px solid #e52525; pointer-events: none; z-index: 15;
+  }
+  .horizon-bar {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 340px; height: 4px; pointer-events: none; z-index: 14;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .horizon-bar i { display: block; width: 110px; height: 3px; background: #46e86b; box-shadow: 0 0 6px rgba(0,0,0,.8); }
+  .horizon-bar b { display: block; width: 48px; height: 4px; background: #46e86b; }
+  .grid-ovl { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+  .guide-ovl { position: absolute; inset: 0; pointer-events: none; z-index: 13; }
+  .af-box {
+    position: absolute; width: 92px; height: 92px; transform: translate(-50%,-50%);
+    border: 4px solid #ff2b2b; pointer-events: none; z-index: 16;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6);
+    transition: left .15s ease, top .15s ease;
+  }
+  .mf-guide-pill {
+    position: absolute; left: 50%; bottom: 126px; transform: translateX(-50%);
+    background: rgba(14,15,18,.82); border: 1px solid rgba(255,255,255,.22);
+    padding: 6px 18px; border-radius: 6px; font-size: 22px; font-weight: 800;
+    color: var(--accent); z-index: 18; pointer-events: none;
+  }
+
+  /* ==================== MAIN MENU (1280x800) ==================== */
+  .menu-root {
+    position: absolute; inset: 0; width: 1280px; height: 800px;
+    background: var(--dark); z-index: 40; display: flex; flex-direction: column;
+  }
+  .menu-header {
+    height: 100px; width: 1280px; background: var(--bar);
+    border-bottom: 2px solid #3a3d45; display: flex; flex-shrink: 0;
+  }
+  .mh-tab {
+    width: 200px; height: 98px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; position: relative; color: #fff;
+  }
+  .mh-tab:hover { background: rgba(255,255,255,.04); }
+  .mh-tab.active { background: #25272d; color: var(--accent); }
+  .mh-tab.active::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: var(--accent);
+  }
+  .mh-tab svg { width: 32px; height: 32px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mh-tab span { font-size: 18px; font-weight: 800; letter-spacing: .04em; }
+  .mh-close {
+    width: 80px; height: 98px; border-left: 2px solid #3a3d45;
+    display: grid; place-items: center; font-size: 36px; font-weight: 600;
+    color: #fff; cursor: pointer;
+  }
+  .mh-close:hover { background: rgba(255,255,255,.07); }
+
+  .menu-body {
+    flex: 1; position: relative; padding: 24px 40px 20px; overflow: hidden;
+  }
+  .menu-footer {
+    height: 94px; width: 1280px; background: var(--bar);
+    border-top: 2px solid #2b2e35; display: flex; flex-shrink: 0;
+  }
+  .mf-tab {
+    flex: 1; display: grid; place-items: center; font-size: 24px; font-weight: 800;
+    letter-spacing: .03em; color: #fff; cursor: pointer; position: relative;
+  }
+  .mf-tab:hover { background: rgba(255,255,255,.04); }
+  .mf-tab.active { background: #24262c; color: var(--accent); }
+  .mf-tab.active::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: var(--accent);
+  }
+
+  /* Menu widgets */
+  .m-cap { font-size: 20px; font-weight: 700; letter-spacing: .04em; color: var(--label); margin-bottom: 10px; text-transform: uppercase; }
+  .m-div { height: 2px; background: #26282e; margin: 18px 0; }
+  .m-row { display: flex; gap: 10px; align-items: stretch; }
+  .m-row.gap-lg { gap: 28px; }
+  .m-col { flex: 1; display: flex; flex-direction: column; }
+  .m-btn {
+    flex: 1; min-height: 76px; background: var(--btn); border: 2px solid var(--btn-bd);
+    border-radius: 4px; color: #fff; font-size: 26px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    cursor: pointer; padding: 0 20px; letter-spacing: .02em;
+  }
+  .m-btn.tall { min-height: 112px; font-size: 28px; flex-direction: column; gap: 4px; }
+  .m-btn.left { justify-content: space-between; }
+  .m-btn:hover { border-color: #676c7a; }
+  .m-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .m-btn.disabled { opacity: .4; cursor: default; }
+  .m-sub { font-size: 18px; font-weight: 700; opacity: .8; }
+  .m-arrow { color: var(--accent); font-size: 32px; font-weight: 400; }
+  .m-btn.active .m-arrow { color: #111; }
+  .swatch { width: 28px; height: 28px; border-radius: 3px; border: 1.5px solid rgba(255,255,255,.4); flex-shrink: 0; }
+
+  /* Slider widget */
+  .m-slider-row { display: flex; align-items: center; gap: 16px; height: 76px; }
+  .m-step {
+    width: 76px; height: 76px; background: var(--btn); border: 2px solid var(--btn-bd);
+    border-radius: 4px; color: #fff; font-size: 34px; font-weight: 700;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .m-step:hover { border-color: #676c7a; }
+  .m-rail {
+    flex: 1; height: 8px; background: #41444d; position: relative; cursor: pointer;
+    border-radius: 4px;
+  }
+  .m-rail-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; }
+  .m-rail-thumb {
+    position: absolute; top: 50%; transform: translate(-50%,-50%);
+    width: 18px; height: 18px; background: var(--accent); border-radius: 2px;
+  }
+  .m-sval { width: 92px; text-align: center; font-size: 26px; font-weight: 800; color: #fff; flex-shrink: 0; }
+  .m-slider-row.compact .m-step { width: 64px; height: 68px; font-size: 30px; }
+  .m-slider-row.compact .m-sval { width: 64px; font-size: 24px; }
+
+  /* Modal */
+  .m-modal-bg {
+    position: absolute; inset: 0; background: rgba(0,0,0,.74);
+    display: grid; place-items: center; z-index: 60;
+  }
+  .m-modal {
+    width: 1056px; background: var(--bar); border: 2px solid #5a5e69;
+    border-radius: 6px; padding: 28px 34px 34px;
+  }
+  .m-modal-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .m-modal-title { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: .04em; }
+  .m-modal-x { font-size: 34px; font-weight: 700; color: #fff; cursor: pointer; padding: 0 10px; }
+  .m-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .m-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .m-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* Playback in-menu */
+  .pb-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    padding: 18px 30px; height: 700px; align-content: start;
+  }
+  .pb-card {
+    background: #1a1c21; border: 2px solid #30333c; border-radius: 4px;
+    overflow: hidden; cursor: pointer;
+  }
+  .pb-card:hover { border-color: var(--accent); }
+  .pb-thumb { height: 220px; position: relative; overflow: hidden; }
+  .pb-cap {
+    height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 21px; font-weight: 700; color: #fff; background: #22252c;
+  }
+  .pb-cap span.slot { color: var(--label); font-size: 19px; }
+  .pb-single {
+    position: relative; width: 1280px; height: 700px; background: #000;
+    display: flex; flex-direction: column;
+  }
+  .pb-view { flex: 1; position: relative; overflow: hidden; }
+  .pb-foot {
+    height: 90px; background: var(--bar); border-top: 2px solid #2b2e35;
+    display: flex; align-items: center; gap: 14px; padding: 0 20px;
+  }
+  .pb-fbtn {
+    height: 60px; min-width: 78px; padding: 0 18px; background: var(--btn);
+    border: 2px solid var(--btn-bd); border-radius: 4px; color: #fff;
+    font-size: 22px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+  }
+  .pb-fbtn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .pb-info-box {
+    position: absolute; top: 14px; right: 20px; width: 360px;
+    background: rgba(18,19,24,.92); border: 2px solid #444854; padding: 18px 20px;
+    font-size: 20px; line-height: 1.55; z-index: 15;
+  }
+
+  .hint-bar {
+    width: min(var(--rig-w), 96vw); margin-top: 12px;
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .hint-bar b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="tb-title">
+    <span>NIKON ZR — CINE PRO UI</span>
+    <span class="tb-badge">pt30</span>
+  </div>
+  <div class="tb-controls">
+    <button class="tb-btn active" id="btnVideo" onclick="setMode('video')">VIDEO</button>
+    <button class="tb-btn" id="btnPhoto" onclick="setMode('photo')">PHOTO</button>
+    <button class="tb-btn" id="btnRec" onclick="toggleRec()">● REC</button>
+    <button class="tb-btn" id="btnClean" onclick="toggleClean()">CLEAN OSD</button>
+    <button class="tb-btn active" id="btnS1" onclick="setSize(760)">1× Size</button>
+    <button class="tb-btn" id="btnS2" onclick="setSize(940)">1.25×</button>
+  </div>
+</div>
+
+<div class="zr-rig" id="zrRig">
+  <div class="zr-top-silhouette">
+    <div class="sil-left"><div class="sil-hotshoe"><div class="sil-shoe-rail"></div></div></div>
+    <div class="sil-right">
+      <button class="sil-cap" title="DISP / Clean OSD" onclick="toggleClean()"></button>
+      <button class="sil-cap" title="Video / Photo" onclick="setMode(S.mode==='video'?'photo':'video')"></button>
+      <button class="sil-cap" title="Toggle EL Cine" onclick="toggleExposure('elCine')"></button>
+      <div class="sil-shutter-assembly">
+        <button class="sil-shutter-cap" title="REC / Shutter" onclick="toggleRec()"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zr-chassis">
+    <div class="zr-hinge">
+      <div class="hinge-seg top"></div>
+      <div class="hinge-seg mid"></div>
+      <div class="hinge-seg bot"></div>
+    </div>
+
+    <div class="zr-center-col">
+      <div class="zr-rear-top-bevel">
+        <div class="bevel-finger-slot"></div>
+        <span class="zr-brand-mark">Z CINEMA <b>R</b></span>
+      </div>
+      <div class="zr-monitor-housing">
+        <div class="zr-monitor-glass">
+          <div class="zr-tally" id="tallyLed"></div>
+          <div class="zr-lcd-viewport" id="lcdViewport">
+            <div class="lcd-stage" id="lcdStage"></div>
+            <div class="lcd-glare"></div>
+          </div>
+          <div class="monitor-chin"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zr-right-col">
+      <div class="rear-dial-housing">
+        <div class="rear-dial-slot" title="Command Dial (step ISO / Shutter)">
+          <button class="knurl-step" onclick="stepDial(-1)">‹</button>
+          <div class="knurl-wheel"></div>
+          <button class="knurl-step" onclick="stepDial(1)">›</button>
+        </div>
+      </div>
+      <div class="zr-grip-zone">
+        <div class="zr-honeycomb-upper"><div class="red-grip-slash"></div></div>
+        <div class="zr-lower-right">
+          <div class="zr-three-btn-stack">
+            <div class="zr-joystick" title="AF Joystick (move AF box)">
+              <button class="joy-dir up" onclick="moveAF(0,-45)">▲</button>
+              <button class="joy-dir left" onclick="moveAF(-65,0)">◀</button>
+              <button class="joy-hat" onclick="centerAF()" title="Center AF Box"></button>
+              <button class="joy-dir right" onclick="moveAF(65,0)">▶</button>
+              <button class="joy-dir down" onclick="moveAF(0,45)">▼</button>
+            </div>
+            <button class="zr-round-btn" title="MENU (M)" onclick="toggleMenu()">
+              <span class="bars-icon"><i></i><i></i><i></i></span>
+            </button>
+            <button class="zr-round-btn" title="PLAYBACK (P)" onclick="openPlayback()">
+              <span class="play-box">▶</span>
+            </button>
+            <span class="card-led" id="cardLed"></span>
+          </div>
+          <div class="zr-honeycomb-lip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hint-bar">
+  Tap the <b>LCD touchscreen</b> directly, or press <b>≡ Menu</b> / <b>▶ Playback</b> on the camera body. Click anywhere on Live View to move the <b>AF Box</b>.
+</div>
+
+<script>
+const AF_COLORS = [
+  { name: 'RED',    hex: '#ff2b2b' },
+  { name: 'YELLOW', hex: '#eed95b' },
+  { name: 'WHITE',  hex: '#f4f5f7' },
+  { name: 'BLUE',   hex: '#3b9eff' },
+  { name: 'VIOLET', hex: '#c864ff' },
+  { name: 'CYAN',   hex: '#32e6e6' },
+];
+const CLIPS = [
+  { name: 'M12_19_A001_C001.R3D', type: 'R3D NE', res: '6K OG 50p', dur: '00:00:18:12', slot: 'CFE', date: '2026/12/19', isMovie: true, hue: 0 },
+  { name: 'M12_19_A001_C002.R3D', type: 'R3D NE', res: '6K OG 24p', dur: '00:00:42:04', slot: 'CFE', date: '2026/12/19', isMovie: true, hue: 22 },
+  { name: 'M12_19_A001_C003.MP4', type: 'H.265',  res: '4K 60p',    dur: '00:01:05:00', slot: 'CFE', date: '2026/12/19', isMovie: true, hue: -18 },
+  { name: 'DSC_0412.NEF',         type: 'NEF 14-BIT', res: '6048×4032', dur: '', slot: 'CFE', date: '2026/12/19', isMovie: false, hue: 12 },
+  { name: 'DSC_0413.NEF',         type: 'NEF+JPG',    res: '6048×4032', dur: '', slot: 'CFE', date: '2026/12/19', isMovie: false, hue: -30 },
+  { name: 'M12_19_A001_C004.R3D', type: 'R3D NE', res: '5.4K 60p',  dur: '00:00:11:19', slot: 'CFE', date: '2026/12/19', isMovie: true, hue: 35 },
+];
+
+const S = {
+  mode: 'video', // 'video' | 'photo'
+  rec: false,
+  clean: false,
+  osd: null,     // null | 'exposure' | 'tools' | 'shutter' | 'aperture' | 'iso' | 'wb' | 'audio' | 'lcd'
+  menu: false,
+  topTab: 'record', // record | playback | focus | monitor | controls | system
+  sub: {
+    record: 'video',      // video | clip | audio | photo
+    focus: 'autofocus',   // autofocus | tracking | lens | rings | peaking
+    monitor: 'lut',       // lut | zebra | lcd | grid | hdmi
+    controls: 'video',    // video | photo | dials
+    system: 'camera',     // camera | media | connections | timecode | settings
+  },
+  modal: null,
+  // Live view / exposure
+  shutterV: '180.0°', shutterP: '1/16000',
+  aperture: 'F1.6', iso: '800', wb: '5600K', photoDrive: 'SINGLE', photoMode: 'M',
+  lutOn: true, lutSlot: 0, elCine: false, falseColor: false,
+  zebra: false, zebraPct: 97, zebraPat: 1, zebraCol: 'RED',
+  scope: 'hist', // 'off' | 'hist' | 'wfm'
+  peaking: false, peakCol: 'RED', peakInt: 'MID',
+  guideOn: false, guideRatio: '2.39:1', gridOn: false, gridType: '3X3',
+  horizon: false, desqOn: false, desqRatio: 1.33,
+  lcdBright: 0, lcdBA: 0, lcdMG: 0, accent: 'yellow',
+  mfGuide: false, recFrame: true, tally: true,
+  // AF & Focus
+  afBank: 'video',
+  afModeV: 'AF', afModeP: 'AF-A',
+  afBox: 'FULL AREA', afBoxColor: 0,
+  afSubject: 'AUTO', afWithout: true,
+  afX: 640, afY: 410,
+  afSpeed: 0, afApply: 'ALWAYS', fpm: 'NORMAL', trkSens: 4,
+  ibis: 'SPORT', manualLens: '30MM', distUnit: 'METERS',
+  ringDir: 'NORMAL', ringRot: '180°', afOverride: '2S', ctlRing: 'APERTURE',
+  // Record / Audio / Clip / Photo
+  codec: 'R3D NE', proxy: 'OFF', res: '6K OG', fps: '50', qual: 'HQ',
+  datePrefix: true, camId: 'A', reel: '001', clip: '001',
+  audInput: 'MIC', audPwr: 'OFF', audMode: 'MANUAL', audLvl: 12, hpLvl: 18,
+  photoFmt: 'RAW', photoPri: 'CFEXPRESS', photoSec: 'OVERFLOW', photoRev: 'OFF', photoSnd: 'OFF',
+  // HDMI / System
+  hdmiClean: 'OFF', hdmiMirror: 'OFF', hdmiTrig: 'ON',
+  standby: 'OFF', battPct: 87, usbPd: false,
+  tcSrc: 'INTERNAL', recTc: 'ON',
+  // Playback
+  pbView: 'grid', pbIdx: 0, pbPlaying: false, pbInfo: false, pbPos: 0.32,
+  // Controls
+  btnAssign: {
+    video: { 'FN1': 'EL CINE', 'FN2': 'ISO', 'SHUTTER HALF': 'AF / MF', 'SHUTTER FULL': 'WAKE', 'REC': 'RECORD', 'PLAY': 'PLAYBACK', 'DISP': 'CLEAN OSD' },
+    photo: { 'FN1': 'FALSE COLORS', 'FN2': 'ISO', 'SHUTTER HALF': 'AF-ON', 'SHUTTER FULL': 'SHUTTER', 'REC': 'NONE', 'PLAY': 'PLAYBACK', 'DISP': 'CLEAN OSD' }
+  },
+  audAnimL: 58, audAnimR: 52,
+};
+
+function setSize(w) {
+  document.documentElement.style.setProperty('--rig-w', w + 'px');
+  document.getElementById('btnS1').classList.toggle('active', w === 760);
+  document.getElementById('btnS2').classList.toggle('active', w === 940);
+  requestAnimationFrame(rescale);
+}
+function rescale() {
+  const vp = document.getElementById('lcdViewport');
+  const st = document.getElementById('lcdStage');
+  if (!vp || !st) return;
+  const s = vp.clientWidth / 1280;
+  st.style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', rescale);
+
+function setMode(m) {
+  S.mode = m; S.osd = null;
+  document.getElementById('btnVideo').classList.toggle('active', m === 'video');
+  document.getElementById('btnPhoto').classList.toggle('active', m === 'photo');
+  if (m === 'photo') S.rec = false;
+  render();
+}
+function toggleRec() {
+  if (S.mode === 'photo') {
+    const led = document.getElementById('cardLed');
+    led.classList.add('on');
+    setTimeout(() => led.classList.remove('on'), 260);
+    return;
+  }
+  S.rec = !S.rec; S.menu = false; S.osd = null;
+  render();
+}
+function toggleClean() { if (!S.menu) { S.clean = !S.clean; S.osd = null; render(); } }
+function toggleMenu() { S.menu = !S.menu; S.modal = null; S.osd = null; render(); }
+function openPlayback() { S.menu = true; S.topTab = 'playback'; S.modal = null; S.osd = null; render(); }
+function toggleExposure(k) {
+  if (k === 'elCine') { S.elCine = !S.elCine; if (S.elCine) S.falseColor = false; }
+  if (k === 'falseColor') { S.falseColor = !S.falseColor; if (S.falseColor) S.elCine = false; }
+  render();
+}
+function moveAF(dx, dy) {
+  S.afX = Math.max(90, Math.min(1190, S.afX + dx));
+  S.afY = Math.max(150, Math.min(640, S.afY + dy));
+  render();
+}
+function centerAF() { S.afX = 640; S.afY = 410; render(); }
+function stepDial(d) {
+  const isos = ['400','800','1600','3200','6400','12800'];
+  const i = Math.max(0, Math.min(isos.length - 1, isos.indexOf(S.iso) + d));
+  S.iso = isos[i]; render();
+}
+
+/* Draw crisp synthetic Mountain + Lake scene matching ZRgui mountains.nz9raw */
+function drawSceneCanvas(canvas, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const lut = opts.lut !== undefined ? opts.lut : S.lutOn;
+  const el = opts.el !== undefined ? opts.el : (S.mode === 'video' && S.elCine);
+  const fc = opts.fc !== undefined ? opts.fc : (S.mode === 'video' && S.falseColor);
+  const hue = opts.hue || 0;
+
+  // Sky gradient (flat Log3G10 vs graded Rec.709)
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+  if (lut) {
+    sky.addColorStop(0, `hsl(${206+hue}, 38%, 34%)`);
+    sky.addColorStop(0.55, `hsl(${28+hue}, 42%, 58%)`);
+    sky.addColorStop(1, `hsl(${38+hue}, 55%, 72%)`);
+  } else {
+    sky.addColorStop(0, '#50565c');
+    sky.addColorStop(0.6, '#6e7275');
+    sky.addColorStop(1, '#85847e');
+  }
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+  // Sun disc
+  ctx.beginPath(); ctx.arc(w * 0.50, h * 0.25, w * 0.036, 0, Math.PI * 2);
+  ctx.fillStyle = lut ? 'rgba(255,244,214,.85)' : 'rgba(155,154,148,.65)'; ctx.fill();
+
+  // Mountain layers
+  const layers = [
+    { y: 0.44, amp: 0.14, freq: 2.3, colL: '#63686f', colR: `hsl(${215+hue},22%,40%)` },
+    { y: 0.50, amp: 0.12, freq: 3.1, colL: '#52585e', colR: `hsl(${210+hue},26%,30%)` },
+    { y: 0.57, amp: 0.09, freq: 4.0, colL: '#3d4548', colR: `hsl(${195+hue},30%,20%)` },
+  ];
+  layers.forEach((L, idx) => {
+    ctx.beginPath(); ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 24) {
+      const t = x / w;
+      const ridge = Math.sin(t * Math.PI * L.freq + idx * 1.4) * L.amp
+                  + Math.cos(t * Math.PI * (L.freq * 2.1) + idx) * (L.amp * 0.35);
+      ctx.lineTo(x, h * (L.y - Math.abs(ridge) * 0.55));
+    }
+    ctx.lineTo(w, h); ctx.closePath();
+    ctx.fillStyle = lut ? L.colR : L.colL; ctx.fill();
+  });
+
+  // Lake water
+  const water = ctx.createLinearGradient(0, h * 0.56, 0, h);
+  if (lut) {
+    water.addColorStop(0, `hsl(${205+hue}, 30%, 42%)`);
+    water.addColorStop(1, `hsl(${202+hue}, 34%, 22%)`);
+  } else {
+    water.addColorStop(0, '#62686c');
+    water.addColorStop(1, '#4b5154');
+  }
+  ctx.fillStyle = water; ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+  // Subtle ripples
+  ctx.fillStyle = lut ? 'rgba(255,236,195,.12)' : 'rgba(200,202,205,.08)';
+  for (let i = 0; i < 16; i++) {
+    const ry = h * (0.59 + i * 0.025);
+    const rw = w * (0.14 + (i % 4) * 0.08);
+    ctx.fillRect(w * 0.5 - rw * 0.5 + Math.sin(i * 2) * 50, ry, rw, 3);
+  }
+
+  // Sailboat silhouette
+  const bx = w * 0.48, by = h * 0.67;
+  ctx.fillStyle = lut ? '#1e242a' : '#353a3e';
+  ctx.beginPath(); ctx.moveTo(bx - 42, by); ctx.lineTo(bx + 46, by); ctx.lineTo(bx + 32, by + 13); ctx.lineTo(bx - 30, by + 13); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = lut ? '#f6e7c2' : '#96958e';
+  ctx.beginPath(); ctx.moveTo(bx, by - 4); ctx.lineTo(bx + 2, by - 78); ctx.lineTo(bx - 28, by - 4); ctx.closePath(); ctx.fill();
+
+  // EL Cine / False Color tint overlay
+  if (el || fc) {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    if (el) {
+      grad.addColorStop(0.0, 'rgba(235, 195, 45, .58)');
+      grad.addColorStop(0.32, 'rgba(130, 130, 130, .48)');
+      grad.addColorStop(0.55, 'rgba(65, 195, 90, .52)');
+      grad.addColorStop(0.76, 'rgba(40, 155, 225, .55)');
+      grad.addColorStop(1.0, 'rgba(125, 65, 220, .62)');
+    } else {
+      grad.addColorStop(0.0, 'rgba(245, 70, 60, .45)');
+      grad.addColorStop(0.28, 'rgba(235, 195, 55, .45)');
+      grad.addColorStop(0.52, 'rgba(80, 210, 95, .48)');
+      grad.addColorStop(0.75, 'rgba(120, 120, 120, .42)');
+      grad.addColorStop(1.0, 'rgba(55, 95, 235, .58)');
+    }
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+  }
+
+  // Zebra stripes near bright sun
+  if (opts.zebra && !el && !fc) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(w * 0.50, h * 0.25, w * 0.055, 0, Math.PI * 2); ctx.clip();
+    ctx.strokeStyle = S.zebraCol === 'RED' ? 'rgba(255,40,40,.85)' : 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 4;
+    for (let i = -120; i < 200; i += 12) {
+      ctx.beginPath(); ctx.moveTo(w*0.44 + i, h*0.18); ctx.lineTo(w*0.44 + i - 90, h*0.34); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Peaking edges on sailboat & ridge
+  if (opts.peaking) {
+    ctx.strokeStyle = S.peakCol === 'YELLOW' ? '#f5e042' : S.peakCol === 'BLUE' ? '#3898ff' : S.peakCol === 'WHITE' ? '#fff' : '#ff3232';
+    ctx.lineWidth = S.peakInt === 'HIGH' ? 4 : S.peakInt === 'MID' ? 2.5 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bx - 28, by - 4); ctx.lineTo(bx + 2, by - 78); ctx.lineTo(bx, by - 4);
+    ctx.moveTo(bx - 42, by); ctx.lineTo(bx + 46, by);
+    ctx.stroke();
+  }
+}
+
+function drawScope(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  // Subtle horizontal grid
+  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 1;
+  [22, 44, 66].forEach(y => { ctx.beginPath(); ctx.moveTo(22, y); ctx.lineTo(w - 36, y); ctx.stroke(); });
+
+  // Underexpose purple bar (left)
+  ctx.fillStyle = '#33363d'; ctx.fillRect(6, 6, 10, h - 12);
+  ctx.fillStyle = '#a855f7'; ctx.fillRect(6, h - 16, 10, 10);
+
+  if (S.scope === 'hist') {
+    ctx.fillStyle = '#d4d7de';
+    ctx.beginPath(); ctx.moveTo(24, h - 6);
+    const n = 96;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const spread = S.lutOn ? 1.0 : 0.65;
+      const x = 24 + t * (w - 64);
+      const center = S.lutOn ? 0.48 : 0.44;
+      const bell = Math.exp(-Math.pow((t - center) / (0.22 * spread), 2)) * 54
+                 + Math.exp(-Math.pow((t - (center - 0.16)) / 0.08, 2)) * 30
+                 + Math.exp(-Math.pow((t - (center + 0.19)) / 0.09, 2)) * 28;
+      const jitter = Math.sin(i * 1.9) * 5 + Math.cos(i * 3.7) * 3;
+      const y = Math.max(8, h - 6 - Math.max(2, bell + jitter));
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w - 40, h - 6); ctx.closePath(); ctx.fill();
+  } else {
+    // Waveform dots
+    ctx.fillStyle = 'rgba(220,224,230,.62)';
+    for (let x = 26; x < w - 42; x += 3) {
+      const t = (x - 26) / (w - 68);
+      const base = S.lutOn ? 38 + Math.sin(t * 7) * 18 : 42 + Math.sin(t * 7) * 9;
+      for (let k = 0; k < 6; k++) {
+        const y = base + (Math.sin(x * 0.3 + k * 2.1) * 16);
+        ctx.fillRect(x, Math.max(8, Math.min(h - 10, y)), 2, 2);
+      }
+    }
+  }
+
+  // Overexpose bar + RGB clip lights (right)
+  ctx.fillStyle = '#33363d'; ctx.fillRect(w - 32, 6, 12, h - 12);
+  ctx.fillStyle = '#33363d'; ctx.fillRect(w - 16, 6, 12, 22);
+  ctx.fillStyle = '#33363d'; ctx.fillRect(w - 16, 32, 12, 22);
+  ctx.fillStyle = '#33363d'; ctx.fillRect(w - 16, 58, 12, 22);
+  if (S.lutOn) {
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(w - 32, h - 18, 12, 12);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(w - 16, 6, 12, 22);
+  }
+}
+
+/* ==================== RENDERERS ==================== */
+function renderHeader(activeTab) {
+  const tabs = [
+    { id: 'record',   lbl: 'RECORD',   svg: '<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5"/>' },
+    { id: 'playback', lbl: 'PLAYBACK', svg: '<polygon points="11,7 25,16 11,25"/>' },
+    { id: 'focus',    lbl: 'FOCUS',    svg: '<path d="M5,11 V5 H11 M21,5 H27 V11 M27,21 V27 H21 M11,27 H5 V21"/><rect x="12" y="12" width="8" height="8"/>' },
+    { id: 'monitor',  lbl: 'MONITOR',  svg: '<rect x="4" y="6" width="24" height="16" rx="1"/><path d="M16,22 V27 M10,27 H22"/>' },
+    { id: 'controls', lbl: 'CONTROLS', svg: '<line x1="5" y1="10" x2="27" y2="10"/><circle cx="12" cy="10" r="3" fill="currentColor"/><line x1="5" y1="22" x2="27" y2="22"/><circle cx="20" cy="22" r="3" fill="currentColor"/>' },
+    { id: 'system',   lbl: 'SYSTEM',   svg: '<circle cx="16" cy="16" r="5"/><path d="M16,4 V7 M16,25 V28 M4,16 H7 M25,16 H28 M7.5,7.5 L9.8,9.8 M22.2,22.2 L24.5,24.5 M24.5,7.5 L22.2,9.8 M9.8,22.2 L7.5,24.5"/>' },
+  ];
+  return `<div class="menu-header">
+    ${tabs.map(t => `<div class="mh-tab ${activeTab===t.id?'active':''}" onclick="setTopTab('${t.id}')">
+      <svg viewBox="0 0 32 32">${t.svg}</svg><span>${t.lbl}</span>
+    </div>`).join('')}
+    <div class="mh-close" onclick="toggleMenu()">✕</div>
+  </div>`;
+}
+function setTopTab(id) { S.topTab = id; S.modal = null; render(); }
+function setSub(tab, s) { S.sub[tab] = s; S.modal = null; render(); }
+
+function renderFooter(tab, items) {
+  return `<div class="menu-footer">${items.map(([id, lbl]) =>
+    `<div class="mf-tab ${S.sub[tab]===id?'active':''}" onclick="setSub('${tab}','${id}')">${lbl}</div>`
+  ).join('')}</div>`;
+}
+
+function renderSlider(val, min, max, labelVal, onStep, compact = false) {
+  const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+  return `<div class="m-slider-row ${compact?'compact':''}">
+    <div class="m-step" onclick="${onStep}(-1)">−</div>
+    <div class="m-rail" onclick="sliderClick(event,${min},${max},'${onStep}')">
+      <div class="m-rail-fill" style="width:${pct}%"></div>
+      <div class="m-rail-thumb" style="left:${pct}%"></div>
+    </div>
+    <div class="m-sval">${labelVal}</div>
+    <div class="m-step" onclick="${onStep}(1)">+</div>
+  </div>`;
+}
+function sliderClick(ev, min, max, fnName) {
+  const rect = ev.currentTarget.getBoundingClientRect();
+  const t = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+  window[fnName](null, Math.round(min + t * (max - min)));
+}
+
+/* Slider callbacks */
+window.stepAudLvl = (d, v) => { S.audLvl = v != null ? v : Math.max(0, Math.min(20, S.audLvl + d)); render(); };
+window.stepHpLvl  = (d, v) => { S.hpLvl  = v != null ? v : Math.max(0, Math.min(30, S.hpLvl + d)); render(); };
+window.stepAfSpd  = (d, v) => { S.afSpeed = v != null ? v : Math.max(-5, Math.min(5, S.afSpeed + d)); render(); };
+window.stepTrkSns = (d, v) => { S.trkSens = v != null ? v : Math.max(1, Math.min(7, S.trkSens + d)); render(); };
+window.stepZebra  = (d, v) => { S.zebraPct = v != null ? v : Math.max(47, Math.min(100, S.zebraPct + d)); render(); };
+window.stepBright = (d, v) => { S.lcdBright = v != null ? v : Math.max(-7, Math.min(7, S.lcdBright + d)); render(); };
+window.stepBA     = (d, v) => { S.lcdBA = v != null ? v : Math.max(-5, Math.min(5, S.lcdBA + d)); render(); };
+window.stepMG     = (d, v) => { S.lcdMG = v != null ? v : Math.max(-5, Math.min(5, S.lcdMG + d)); render(); };
+
+function fmtBright(v) { return v === -7 ? 'LO2' : v === -6 ? 'LO1' : v === 6 ? 'HI1' : v === 7 ? 'HI2' : (v > 0 ? '+' + v : '' + v); }
+function fmtSigned(v) { return v > 0 ? '+' + v : '' + v; }
+
+function renderMenuBody() {
+  const t = S.topTab, sub = S.sub[t];
+
+  if (t === 'record') {
+    if (sub === 'video') {
+      const bpps = { HQ: '2.9 BPP', MQ: '2.5 BPP', LQ: '2.0 BPP', VLQ: '1.5 BPP', ELQ: '1.3 BPP' };
+      return `
+        <div class="m-cap">VIDEO FORMAT</div>
+        <div class="m-row">
+          <div class="m-btn tall ${S.codec==='R3D NE'?'active':''}" onclick="S.codec='R3D NE';render()">R3D NE</div>
+          <div class="m-btn tall ${S.codec==='H.265'?'active':''}" onclick="S.codec='H.265';render()">H.265</div>
+          <div class="m-btn tall left" style="flex-direction:row" onclick="S.modal='proxy';render()">
+            <span>PROXY: ${S.proxy}</span><span class="m-arrow">›</span>
+          </div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col">
+            <div class="m-cap">RESOLUTION</div>
+            <div class="m-btn tall left" style="flex-direction:row" onclick="S.modal='res';render()"><span>${S.res}</span><span class="m-arrow">›</span></div>
+          </div>
+          <div class="m-col">
+            <div class="m-cap">FPS</div>
+            <div class="m-btn tall left" style="flex-direction:row" onclick="S.modal='fps';render()"><span>${S.fps}P</span><span class="m-arrow">›</span></div>
+          </div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">RAW QUALITY</div>
+        <div class="m-row">
+          ${['HQ','MQ','LQ','VLQ','ELQ'].map(q => `
+            <div class="m-btn tall ${S.qual===q?'active':''}" onclick="S.qual='${q}';render()">
+              <span>${q}</span><span class="m-sub">${bpps[q]}</span>
+            </div>`).join('')}
+        </div>`;
+    }
+    if (sub === 'clip') {
+      const fn = (S.datePrefix ? 'M12_19_' : '') + `${S.camId}${S.reel}_C${S.clip}`;
+      return `
+        <div class="m-row gap-lg" style="margin-top:16px">
+          <div class="m-col"><div class="m-cap">DATE PREFIX</div>
+            <div class="m-btn ${S.datePrefix?'active':''}" onclick="S.datePrefix=!S.datePrefix;render()">${S.datePrefix?'ON':'OFF'}</div>
+          </div>
+          <div class="m-col"><div class="m-cap">CAMERA ID</div>
+            <div class="m-btn" onclick="const c=['A','B','C','D'];S.camId=c[(c.indexOf(S.camId)+1)%4];render()">${S.camId}</div>
+          </div>
+          <div class="m-col"><div class="m-cap">REEL</div>
+            <div class="m-btn" onclick="S.reel=String((+S.reel%99)+1).padStart(3,'0');render()">${S.reel}</div>
+          </div>
+          <div class="m-col"><div class="m-cap">CLIP</div>
+            <div class="m-btn" onclick="S.clip=String((+S.clip%99)+1).padStart(3,'0');render()">${S.clip}</div>
+          </div>
+        </div>
+        <div class="m-div" style="margin:48px 0"></div>
+        <div style="text-align:center;font-size:66px;font-weight:900;letter-spacing:.04em;color:var(--accent);margin-top:34px">${fn}</div>`;
+    }
+    if (sub === 'audio') {
+      return `
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">3.5MM INPUT</div>
+            <div class="m-row">
+              <div class="m-btn ${S.audInput==='MIC'?'active':''}" onclick="S.audInput='MIC';render()">MIC</div>
+              <div class="m-btn ${S.audInput==='LINE'?'active':''}" onclick="S.audInput='LINE';render()">LINE</div>
+            </div>
+          </div>
+          <div class="m-col"><div class="m-cap">MIC PLUG-IN POWER</div>
+            <div class="m-row">
+              <div class="m-btn ${S.audPwr==='OFF'?'active':''}" onclick="S.audPwr='OFF';render()">OFF</div>
+              <div class="m-btn ${S.audPwr==='ON'?'active':''}" onclick="S.audPwr='ON';render()">ON</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-div"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="m-cap" style="margin:0">RECORDING LEVEL</div>
+          <div class="m-row" style="width:430px">
+            <div class="m-btn ${S.audMode==='AUTO'?'active':''}" style="min-height:44px;font-size:20px" onclick="S.audMode='AUTO';render()">AUTO</div>
+            <div class="m-btn ${S.audMode==='MANUAL'?'active':''}" style="min-height:44px;font-size:20px" onclick="S.audMode='MANUAL';render()">MANUAL</div>
+          </div>
+        </div>
+        ${renderSlider(S.audLvl, 0, 20, S.audLvl === 0 ? 'MUTE' : S.audLvl, 'stepAudLvl')}
+        <div class="m-div"></div>
+        <div style="display:flex;flex-direction:column;gap:14px;padding:6px 0">
+          <div style="display:flex;align-items:center;gap:18px"><span style="width:24px;font-size:22px;font-weight:800;color:var(--label)">L</span><div class="lv-bar-track" style="flex:1;height:14px;margin:0"><div class="lv-bar-fill" style="width:${S.audAnimL}%"></div></div></div>
+          <div style="display:flex;align-items:center;gap:18px"><span style="width:24px;font-size:22px;font-weight:800;color:var(--label)">R</span><div class="lv-bar-track" style="flex:1;height:14px;margin:0"><div class="lv-bar-fill" style="width:${S.audAnimR}%"></div></div></div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">HEADPHONE</div>
+        ${renderSlider(S.hpLvl, 0, 30, S.hpLvl, 'stepHpLvl')}`;
+    }
+    if (sub === 'photo') {
+      return `
+        <div class="m-cap">IMAGE QUALITY</div>
+        <div class="m-row">
+          <div class="m-btn ${S.photoFmt==='RAW'?'active':''}" onclick="S.photoFmt='RAW';render()">RAW</div>
+          <div class="m-btn ${S.photoFmt==='RAW + JPEG'?'active':''}" onclick="S.photoFmt='RAW + JPEG';render()">RAW + JPEG</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">PRIMARY SLOT</div>
+        <div class="m-row">
+          <div class="m-btn ${S.photoPri==='CFEXPRESS'?'active':''}" onclick="S.photoPri='CFEXPRESS';render()">CFEXPRESS</div>
+          <div class="m-btn ${S.photoPri==='MICROSD'?'active':''}" onclick="S.photoPri='MICROSD';render()">MICROSD</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">SECONDARY SLOT</div>
+        <div class="m-row">
+          ${['OVERFLOW','BACKUP','RAW+JPG SPLIT'].map(x => `<div class="m-btn ${S.photoSec===x?'active':''}" onclick="S.photoSec='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">PICTURE REVIEW</div>
+            <div class="m-row">
+              <div class="m-btn ${S.photoRev==='OFF'?'active':''}" onclick="S.photoRev='OFF';render()">OFF</div>
+              <div class="m-btn ${S.photoRev==='ON'?'active':''}" onclick="S.photoRev='ON';render()">ON</div>
+            </div>
+          </div>
+          <div class="m-col"><div class="m-cap">SHUTTER SOUND</div>
+            <div class="m-row">
+              <div class="m-btn ${S.photoSnd==='OFF'?'active':''}" onclick="S.photoSnd='OFF';render()">OFF</div>
+              <div class="m-btn ${S.photoSnd==='ON'?'active':''}" onclick="S.photoSnd='ON';render()">ON</div>
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
+  if (t === 'focus') {
+    if (sub === 'autofocus') {
+      const afc = AF_COLORS[S.afBoxColor];
+      const modes = S.afBank === 'video' ? ['AF','MF'] : ['AF-S','AF-C','MF'];
+      const curMode = S.afBank === 'video' ? S.afModeV : S.afModeP;
+      return `
+        <div class="m-cap">ADJUST FOCUS SETTINGS FOR</div>
+        <div class="m-row">
+          <div class="m-btn ${S.afBank==='video'?'active':''}" onclick="S.afBank='video';render()">VIDEO</div>
+          <div class="m-btn ${S.afBank==='photo'?'active':''}" onclick="S.afBank='photo';render()">PHOTO</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col">
+            <div class="m-cap">FOCUS MODE</div>
+            <div class="m-row">
+              ${modes.map(m => `<div class="m-btn ${curMode===m?'active':''}" onclick="if(S.afBank==='video')S.afModeV='${m}';else S.afModeP='${m}';render()">${m}</div>`).join('')}
+            </div>
+          </div>
+          <div class="m-col">
+            <div class="m-cap">AF BOX COLOR</div>
+            <div class="m-btn left" onclick="S.modal='afcolor';render()">
+              <span style="display:flex;align-items:center;gap:16px"><span class="swatch" style="background:${afc.hex}"></span>${afc.name}</span>
+              <span class="m-arrow">›</span>
+            </div>
+          </div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">AF BOX</div>
+        <div class="m-row">
+          ${['SMALL','WIDE','FULL AREA'].map(b => `<div class="m-btn ${S.afBox===b?'active':''}" onclick="S.afBox='${b}';render()">${b}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">SUBJECT DETECTION</div>
+            <div class="m-btn left" onclick="S.modal='subject';render()"><span>${S.afSubject}</span><span class="m-arrow">›</span></div>
+          </div>
+          <div class="m-col"><div class="m-cap">AF WITHOUT SUBJECT</div>
+            <div class="m-row">
+              <div class="m-btn ${!S.afWithout?'active':''}" onclick="S.afWithout=false;render()">OFF</div>
+              <div class="m-btn ${S.afWithout?'active':''}" onclick="S.afWithout=true;render()">ON</div>
+            </div>
+          </div>
+        </div>`;
+    }
+    if (sub === 'tracking') {
+      return `
+        <div class="m-cap" style="margin-top:8px">AF TRANSITION SPEED - VIDEO</div>
+        ${renderSlider(S.afSpeed, -5, 5, fmtSigned(S.afSpeed), 'stepAfSpd')}
+        <div class="m-div" style="margin:28px 0"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">APPLY SPEED</div>
+            <div class="m-row">
+              <div class="m-btn tall ${S.afApply==='ALWAYS'?'active':''}" onclick="S.afApply='ALWAYS';render()">ALWAYS</div>
+              <div class="m-btn tall ${S.afApply==='WHILE REC'?'active':''}" onclick="S.afApply='WHILE REC';render()">WHILE REC</div>
+            </div>
+          </div>
+          <div class="m-col"><div class="m-cap">FOCUS POINT MOVEMENT</div>
+            <div class="m-btn tall left" style="flex-direction:row" onclick="S.modal='fpm';render()"><span>${S.fpm}</span><span class="m-arrow">›</span></div>
+          </div>
+        </div>
+        <div class="m-div" style="margin:28px 0"></div>
+        <div class="m-cap">TRACKING SENSITIVITY</div>
+        ${renderSlider(S.trkSens, 1, 7, S.trkSens, 'stepTrkSns')}`;
+    }
+    if (sub === 'lens') {
+      return `
+        <div class="m-cap">IBIS STABILIZATION</div>
+        <div class="m-row">
+          ${['OFF','STATIC','PANNING','SPORT'].map(x => `<div class="m-btn ${S.ibis===x?'active':''}" onclick="S.ibis='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">MANUAL LENSES</div>
+        <div class="m-row">
+          ${['NO LENS','24MM','30MM','50MM','85MM'].map(x => `<div class="m-btn ${S.manualLens===x?'active':''}" onclick="S.manualLens='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">FOCUS DISTANCE</div>
+            <div class="m-row">
+              <div class="m-btn ${S.distUnit==='METERS'?'active':''}" onclick="S.distUnit='METERS';render()">METERS</div>
+              <div class="m-btn ${S.distUnit==='FEET'?'active':''}" onclick="S.distUnit='FEET';render()">FEET</div>
+            </div>
+          </div>
+          <div class="m-col"><div class="m-cap">DESQUEEZE RATIO</div>
+            <div class="m-btn left" onclick="S.modal='desq';render()"><span>${S.desqRatio.toFixed(2)}X</span><span class="m-arrow">›</span></div>
+          </div>
+        </div>`;
+    }
+    if (sub === 'rings') {
+      return `
+        <div class="m-cap">FOCUS RING DIRECTION</div>
+        <div class="m-row">
+          <div class="m-btn ${S.ringDir==='NORMAL'?'active':''}" onclick="S.ringDir='NORMAL';render()">NORMAL</div>
+          <div class="m-btn ${S.ringDir==='REVERSE'?'active':''}" onclick="S.ringDir='REVERSE';render()">REVERSE</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">FOCUS RING ROTATION</div>
+        <div class="m-row">
+          ${['45°','60°','90°','180°','360°','NON-LIN'].map(x => `<div class="m-btn ${S.ringRot===x?'active':''}" onclick="S.ringRot='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">AF OVERRIDE RETURN</div>
+            <div class="m-btn left" onclick="S.modal='override';render()"><span>${S.afOverride}</span><span class="m-arrow">›</span></div>
+          </div>
+          <div class="m-col"><div class="m-cap">CONTROL RING</div>
+            <div class="m-row">
+              <div class="m-btn ${S.ctlRing==='OFF'?'active':''}" onclick="S.ctlRing='OFF';render()">OFF</div>
+              <div class="m-btn ${S.ctlRing==='APERTURE'?'active':''}" onclick="S.ctlRing='APERTURE';render()">APERTURE</div>
+              <div class="m-btn ${S.ctlRing==='ISO'?'active':''}" onclick="S.ctlRing='ISO';render()">ISO</div>
+            </div>
+          </div>
+        </div>`;
+    }
+    if (sub === 'peaking') {
+      return `
+        <div class="m-cap" style="margin-top:16px">EDGE PEAKING COLOR</div>
+        <div class="m-row">
+          ${['RED','YELLOW','BLUE','WHITE'].map(c => `<div class="m-btn tall ${S.peakCol===c?'active':''}" onclick="S.peakCol='${c}';render()">${c}</div>`).join('')}
+        </div>
+        <div class="m-div" style="margin:36px 0"></div>
+        <div class="m-cap">EDGE PEAKING INTENSITY</div>
+        <div class="m-row">
+          ${['LOW','MID','HIGH'].map(c => `<div class="m-btn tall ${S.peakInt===c?'active':''}" onclick="S.peakInt='${c}';render()">${c}</div>`).join('')}
+        </div>`;
+    }
+  }
+
+  if (t === 'monitor') {
+    if (sub === 'lut') {
+      const slots = ['REC. 709','CINELOG','KODAK 2383','TEAL-ORG','EMPTY','EMPTY','EMPTY','EMPTY'];
+      return `
+        <div class="m-cap">MONITORING LUT</div>
+        <div class="m-grid-4">
+          ${slots.map((name, i) => `
+            <div class="m-btn tall ${S.lutSlot===i?'active':''} ${name==='EMPTY'?'disabled':''}" onclick="if('${name}'!=='EMPTY'){S.lutSlot=${i};render()}">
+              <span class="m-sub">${i===0?'BUILT IN':'SLOT '+i}</span><span>${name}</span>
+            </div>`).join('')}
+        </div>
+        <div class="m-div" style="margin:30px 0"></div>
+        <div class="m-cap">IMPORT FROM CARD</div>
+        <div class="m-btn left" style="min-height:92px" onclick="alert('Card folder: NIKON/LUTS — place .cube files on CFexpress')">
+          <span>IMPORT .CUBE</span><span class="m-arrow">›</span>
+        </div>`;
+    }
+    if (sub === 'zebra') {
+      return `
+        <div class="m-cap">ZEBRA</div>
+        <div class="m-row">
+          <div class="m-btn ${!S.zebra?'active':''}" onclick="S.zebra=false;render()">OFF</div>
+          <div class="m-btn ${S.zebra?'active':''}" onclick="S.zebra=true;render()">ON</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">ZEBRA THRESHOLD (HIGHLIGHTS)</div>
+        ${renderSlider(S.zebraPct, 47, 100, S.zebraPct + '%', 'stepZebra')}
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">PATTERN</div>
+            <div class="m-row">
+              <div class="m-btn ${S.zebraPat===1?'active':''}" onclick="S.zebraPat=1;render()">1</div>
+              <div class="m-btn ${S.zebraPat===2?'active':''}" onclick="S.zebraPat=2;render()">2</div>
+            </div>
+          </div>
+          <div class="m-col"><div class="m-cap">STRIPE COLOR</div>
+            <div class="m-row">
+              ${['BLACK','RED','WHITE'].map(c => `<div class="m-btn ${S.zebraCol===c?'active':''}" onclick="S.zebraCol='${c}';render()">${c}</div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+    if (sub === 'lcd') {
+      return `
+        <div class="m-cap">ACCENT</div>
+        <div class="m-row">
+          <div class="m-btn ${S.accent==='yellow'?'active':''}" onclick="S.accent='yellow';render()">YELLOW</div>
+          <div class="m-btn ${S.accent==='mono'?'active':''}" onclick="S.accent='mono';render()">MONOCHROME</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">BRIGHTNESS</div>
+        ${renderSlider(S.lcdBright, -7, 7, fmtBright(S.lcdBright), 'stepBright')}
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">BLUE - AMBER</div>
+            ${renderSlider(S.lcdBA, -5, 5, fmtSigned(S.lcdBA), 'stepBA', true)}
+          </div>
+          <div class="m-col"><div class="m-cap">MAGENTA - GREEN</div>
+            ${renderSlider(S.lcdMG, -5, 5, fmtSigned(S.lcdMG), 'stepMG', true)}
+          </div>
+        </div>
+        <div class="m-div"></div>
+        <div style="display:flex;height:96px;border:1px solid #2b2e35">
+          ${Array.from({length:11}, (_,i) => { const v = Math.round(i * 25.5); return `<div style="flex:1;background:rgb(${v},${v},${v})"></div>`; }).join('')}
+        </div>`;
+    }
+    if (sub === 'grid') {
+      return `
+        <div class="m-cap">FRAME GUIDE 1</div>
+        <div class="m-row">
+          ${['OFF','16:9','1.85:1','2:1','2.39:1','9:16','1:1'].map(r => `<div class="m-btn ${S.guideRatio===r?'active':''}" onclick="S.guideRatio='${r}';S.guideOn=(r!=='OFF');render()">${r}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">GRID TYPE</div>
+        <div class="m-row">
+          ${['OFF','3X3','3X3 GUIDE 1','4X4'].map(g => `<div class="m-btn ${S.gridType===g?'active':''}" onclick="S.gridType='${g}';S.gridOn=(g!=='OFF');render()">${g}</div>`).join('')}
+        </div>`;
+    }
+    if (sub === 'hdmi') {
+      return `
+        <div class="m-cap">CLEAN FEED</div>
+        <div class="m-row">
+          <div class="m-btn ${S.hdmiClean==='OFF'?'active':''}" onclick="S.hdmiClean='OFF';render()">OFF</div>
+          <div class="m-btn ${S.hdmiClean==='ON'?'active':''}" onclick="S.hdmiClean='ON';render()">ON</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">MIRROR</div>
+        <div class="m-row">
+          <div class="m-btn ${S.hdmiMirror==='OFF'?'active':''}" onclick="S.hdmiMirror='OFF';render()">OFF</div>
+          <div class="m-btn ${S.hdmiMirror==='ON'?'active':''}" onclick="S.hdmiMirror='ON';render()">ON</div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">REC TRIGGER</div>
+        <div class="m-row">
+          <div class="m-btn ${S.hdmiTrig==='OFF'?'active':''}" onclick="S.hdmiTrig='OFF';render()">OFF</div>
+          <div class="m-btn ${S.hdmiTrig==='ON'?'active':''}" onclick="S.hdmiTrig='ON';render()">ON</div>
+        </div>`;
+    }
+  }
+
+  if (t === 'controls') {
+    if (sub === 'video' || sub === 'photo') {
+      const map = S.btnAssign[sub];
+      const opts = ['EL CINE','FALSE COLORS','CLEAN OSD','ISO','AF / MF','PLAYBACK','WAKE','NONE'];
+      return `
+        <div class="m-cap">${sub.toUpperCase()} BUTTON ASSIGNMENTS</div>
+        <div class="m-grid-2">
+          ${Object.entries(map).map(([k, v]) => `
+            <div class="m-btn left" style="min-height:84px" onclick="const o=${JSON.stringify(opts)};S.btnAssign['${sub}']['${k}']=o[(o.indexOf('${v}')+1)%o.length];render()">
+              <span style="color:var(--label);font-size:21px">${k}</span>
+              <span>${v}</span>
+            </div>`).join('')}
+        </div>`;
+    }
+    return `
+      <div class="m-cap">TOUCH ACTION IN LIVE VIEW</div>
+      <div class="m-row"><div class="m-btn active">TOUCH AF</div><div class="m-btn">MOVE POINT</div><div class="m-btn">OFF</div></div>
+      <div class="m-div"></div>
+      <div class="m-cap">MAIN & SUB DIALS</div>
+      <div class="m-row"><div class="m-btn active">SHUTTER + IRIS</div><div class="m-btn">IRIS + SHUTTER</div></div>
+      <div class="m-div"></div>
+      <div class="m-cap">ZOOM LEVER</div>
+      <div class="m-row"><div class="m-btn active">POWER ZOOM</div><div class="m-btn">ISO</div><div class="m-btn">OFF</div></div>`;
+  }
+
+  if (t === 'system') {
+    if (sub === 'camera') {
+      return `
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">DATE YYYY-MM-DD</div><div class="m-btn left"><span>2026-12-19</span><span class="m-arrow">›</span></div></div>
+          <div class="m-col"><div class="m-cap">TIME HH:MM:SS</div><div class="m-btn left"><span>12:55:00</span><span class="m-arrow">›</span></div></div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-row gap-lg">
+          <div class="m-col"><div class="m-cap">FIRMWARE C2.00</div><div class="m-btn left"><span>UPDATE FROM CARD</span><span class="m-arrow">›</span></div></div>
+          <div class="m-col"><div class="m-cap">SENSOR</div><div class="m-btn left"><span>CORRECT BRIGHT PIXELS</span><span class="m-arrow">›</span></div></div>
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">STANDBY</div>
+        <div class="m-row">
+          ${['OFF','30S','1M','3M','5M'].map(x => `<div class="m-btn ${S.standby===x?'active':''}" onclick="S.standby='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div style="display:flex;align-items:center;gap:48px;font-size:24px;font-weight:800;margin-top:8px">
+          <span style="color:var(--label)">BATTERY <b style="color:${S.usbPd?'var(--accent)':'#fff'};margin-left:16px;cursor:pointer" onclick="S.usbPd=!S.usbPd;render()">${S.usbPd?'USB-PD':S.battPct+'%'}</b></span>
+          <span style="color:var(--label)">AGE <b style="color:#fff;margin-left:16px">0 / 4</b> <span style="margin-left:12px;font-size:20px">NEW</span></span>
+        </div>`;
+    }
+    if (sub === 'media') {
+      return `
+        <div class="m-row" style="align-items:center;margin:18px 0">
+          <div style="width:280px;font-size:24px;font-weight:800">CFEXPRESS</div>
+          <div style="flex:1;text-align:center;font-size:28px;font-weight:800">FREE &nbsp; 68 GB</div>
+        </div>
+        <div class="m-row" style="align-items:center;margin:18px 0">
+          <div style="width:280px;font-size:24px;font-weight:800">ERASE CARD</div>
+          <div class="m-btn" onclick="alert('Format CFexpress confirmation dialog')">ERASE CFEXPRESS</div>
+        </div>
+        <div class="m-div" style="margin:36px 0"></div>
+        <div class="m-row" style="align-items:center;margin:18px 0">
+          <div style="width:280px;font-size:24px;font-weight:800">MICROSD</div>
+          <div style="flex:1;text-align:center;font-size:28px;font-weight:800;color:var(--label)">NO CARD</div>
+        </div>
+        <div class="m-row" style="align-items:center;margin:18px 0">
+          <div style="width:280px;font-size:24px;font-weight:800;color:var(--label)">ERASE CARD</div>
+          <div class="m-btn disabled">DISABLED</div>
+        </div>`;
+    }
+    if (sub === 'connections') {
+      return `
+        <div class="m-cap">WI-FI REMOTE CONTROL</div>
+        <div class="m-row"><div class="m-btn active">OFF</div><div class="m-btn">CAMERA WI-FI</div><div class="m-btn">JOIN NETWORK</div></div>
+        <div class="m-div"></div>
+        <div class="m-cap">BLUETOOTH</div>
+        <div class="m-row"><div class="m-btn active">ON</div><div class="m-btn">OFF</div></div>`;
+    }
+    if (sub === 'timecode') {
+      return `
+        <div class="m-cap">TIMECODE SOURCE</div>
+        <div class="m-row">
+          ${['INTERNAL','LTC IN','TENTACLE BT','AIRGLU BT'].map(x => `<div class="m-btn ${S.tcSrc===x?'active':''}" onclick="S.tcSrc='${x}';render()">${x}</div>`).join('')}
+        </div>
+        <div class="m-div"></div>
+        <div class="m-cap">RECORD TC</div>
+        <div class="m-row">
+          ${['OFF','ON','ON + HDMI'].map(x => `<div class="m-btn ${S.recTc===x?'active':''}" onclick="S.recTc='${x}';render()">${x}</div>`).join('')}
+        </div>`;
+    }
+    if (sub === 'settings') {
+      return `
+        <div class="m-cap">CAMERA SETTINGS FILE</div>
+        <div class="m-row"><div class="m-btn tall">SAVE TO CFEXPRESS</div><div class="m-btn tall">LOAD FROM CFEXPRESS</div></div>`;
+    }
+  }
+  return '';
+}
+
+function renderModal() {
+  if (!S.modal) return '';
+  let title = '', inner = '';
+  if (S.modal === 'afcolor') {
+    title = 'AF BOX COLOR';
+    inner = `<div class="m-grid-3">${AF_COLORS.map((c, i) => `
+      <div class="m-btn ${S.afBoxColor===i?'active':''}" style="min-height:84px" onclick="S.afBoxColor=${i};S.modal=null;render()">
+        <span class="swatch" style="background:${c.hex}"></span><span>${c.name}</span>
+      </div>`).join('')}</div>`;
+  } else if (S.modal === 'proxy') {
+    title = 'PROXY RECORDING';
+    inner = `<div class="m-grid-3">${['OFF','CFEXPRESS','MICROSD'].map(x => `
+      <div class="m-btn tall ${S.proxy===x?'active':''}" onclick="S.proxy='${x}';S.modal=null;render()">${x}</div>`).join('')}</div>`;
+  } else if (S.modal === 'res') {
+    title = 'RESOLUTION';
+    inner = `<div class="m-grid-2">${['6K OG','6K 16:9','5.4K','4K CROP'].map(x => `
+      <div class="m-btn tall ${S.res===x?'active':''}" onclick="S.res='${x}';S.modal=null;render()">${x}</div>`).join('')}</div>`;
+  } else if (S.modal === 'fps') {
+    title = 'FPS';
+    inner = `<div class="m-grid-3">${['23.976','25','29.97','50','59.94','120'].map(x => `
+      <div class="m-btn tall ${S.fps===x?'active':''}" onclick="S.fps='${x}';S.modal=null;render()">${x}P</div>`).join('')}</div>`;
+  } else if (S.modal === 'subject') {
+    title = 'SUBJECT DETECTION';
+    inner = `<div class="m-grid-3">${['OFF','AUTO','PEOPLE','ANIMALS','BIRDS','VEHICLES','PLANES'].map(x => `
+      <div class="m-btn ${S.afSubject===x?'active':''}" onclick="S.afSubject='${x}';S.modal=null;render()">${x}</div>`).join('')}</div>`;
+  } else if (S.modal === 'fpm') {
+    title = 'FOCUS POINT MOVEMENT';
+    inner = `<div class="m-grid-3">${['SLOW','NORMAL','FAST'].map(x => `
+      <div class="m-btn tall ${S.fpm===x?'active':''}" onclick="S.fpm='${x}';S.modal=null;render()">${x}</div>`).join('')}</div>`;
+  } else if (S.modal === 'override') {
+    title = 'AF OVERRIDE RETURN';
+    inner = `<div class="m-grid-3">${['OFF','1S','2S','3S','4S','5S'].map(x => `
+      <div class="m-btn ${S.afOverride===x?'active':''}" onclick="S.afOverride='${x}';S.modal=null;render()">${x}</div>`).join('')}</div>`;
+  } else if (S.modal === 'desq') {
+    title = 'DESQUEEZE RATIO (0.50X – 4.00X)';
+    inner = `<div class="m-grid-3">${[0.75,1.00,1.33,1.50,1.60,1.80,2.00,2.50,3.00].map(r => `
+      <div class="m-btn ${Math.abs(S.desqRatio-r)<0.01?'active':''}" onclick="S.desqRatio=${r};S.modal=null;render()">${r.toFixed(2)}X</div>`).join('')}</div>`;
+  }
+  return `<div class="m-modal-bg" onclick="if(event.target===this){S.modal=null;render()}">
+    <div class="m-modal">
+      <div class="m-modal-hdr"><div class="m-modal-title">${title}</div><div class="m-modal-x" onclick="S.modal=null;render()">✕</div></div>
+      ${inner}
+    </div>
+  </div>`;
+}
+
+function renderPlayback() {
+  if (S.pbView === 'grid') {
+    return `<div class="pb-grid">
+      ${CLIPS.map((c, i) => `
+        <div class="pb-card" onclick="S.pbIdx=${i};S.pbView='single';S.pbPlaying=false;render()">
+          <div class="pb-thumb"><canvas class="pb-mini" data-idx="${i}" width="390" height="220" style="width:100%;height:100%;display:block"></canvas></div>
+          <div class="pb-cap"><span>${c.name}</span><span class="slot">${c.slot}</span></div>
+        </div>`).join('')}
+    </div>`;
+  }
+  const c = CLIPS[S.pbIdx];
+  return `<div class="pb-single">
+    <div class="pb-view">
+      <canvas id="pbCanvas" width="1280" height="610" style="width:100%;height:100%;display:block"></canvas>
+      ${S.pbInfo ? `<div class="pb-info-box">
+        <div style="color:var(--accent);font-weight:800;margin-bottom:6px">${c.name}</div>
+        <div>FORMAT: ${c.type}</div><div>SIZE: ${c.res}</div>
+        <div>DATE: ${c.date}</div><div>CARD: ${c.slot}</div>
+      </div>` : ''}
+    </div>
+    <div class="pb-foot">
+      ${c.isMovie ? `
+        <div class="pb-fbtn ${S.pbPlaying?'active':''}" onclick="S.pbPlaying=!S.pbPlaying;render()">${S.pbPlaying?'❚❚':'▶'}</div>
+        <div style="font-size:22px;font-weight:800;width:130px;text-align:center">00:00:06:04</div>
+        <div class="m-rail" style="flex:1" onclick="const r=this.getBoundingClientRect();S.pbPos=(event.clientX-r.left)/r.width;render()">
+          <div class="m-rail-fill" style="width:${Math.round(S.pbPos*100)}%"></div>
+          <div class="m-rail-thumb" style="left:${Math.round(S.pbPos*100)}%"></div>
+        </div>
+        <div style="font-size:21px;font-weight:700;color:var(--label);width:130px;text-align:center">${c.dur}</div>
+      ` : `
+        <div style="font-size:22px;font-weight:800;color:#fff">${c.type} &nbsp; <span style="color:var(--label)">${c.slot} &nbsp; ${c.date}</span></div>
+        <div style="flex:1"></div>
+        <div class="pb-fbtn ${S.pbInfo?'active':''}" onclick="S.pbInfo=!S.pbInfo;render()">INFO</div>
+      `}
+      <div class="pb-fbtn" onclick="S.pbView='grid';S.pbPlaying=false;render()">INDEX</div>
+      <div class="pb-fbtn" onclick="S.pbIdx=(S.pbIdx+CLIPS.length-1)%CLIPS.length;render()">‹</div>
+      <div class="pb-fbtn" onclick="S.pbIdx=(S.pbIdx+1)%CLIPS.length;render()">›</div>
+    </div>
+  </div>`;
+}
+
+function renderOsdDrawer() {
+  if (!S.osd) return '';
+  if (S.osd === 'exposure') {
+    return `<div class="osd-drawer">
+      <div class="osd-tile ${S.lutOn?'on':''}" onclick="S.lutOn=!S.lutOn;render()">${S.lutOn?'LUT ON':'LUT OFF'}</div>
+      <div class="osd-tile ${S.elCine?'on':''}" onclick="toggleExposure('elCine')">EL CINE</div>
+      <div class="osd-tile ${S.falseColor?'on':''}" onclick="toggleExposure('falseColor')">FALSE C.</div>
+      <div class="osd-tile ${S.zebra?'on':''}" onclick="S.zebra=!S.zebra;render()">ZEBRA</div>
+      <div class="osd-tile ${S.scope==='hist'?'on':''}" onclick="S.scope=S.scope==='hist'?'off':'hist';render()">HIST</div>
+      <div class="osd-tile ${S.scope==='wfm'?'on':''}" onclick="S.scope=S.scope==='wfm'?'off':'wfm';render()">WFM</div>
+    </div>`;
+  }
+  if (S.osd === 'tools') {
+    return `<div class="osd-drawer">
+      <div class="osd-tile small ${S.peaking?'on':''}" onclick="S.peaking=!S.peaking;render()">PEAK</div>
+      <div class="osd-tile small ${S.guideOn?'on':''}" onclick="S.guideOn=!S.guideOn;render()">GUIDE</div>
+      <div class="osd-tile small ${S.gridOn?'on':''}" onclick="S.gridOn=!S.gridOn;render()">GRID</div>
+      <div class="osd-tile small ${S.horizon?'on':''}" onclick="S.horizon=!S.horizon;render()">HORIZON</div>
+      <div class="osd-tile small ${S.desqOn?'on':''}" onclick="S.desqOn=!S.desqOn;render()">DESQ</div>
+      <div class="osd-tile small" onclick="S.osd='lcd';render()">LCD</div>
+      <div class="osd-tile small ${S.mfGuide?'on':''}" onclick="S.mfGuide=!S.mfGuide;render()">MF<br>GUIDE</div>
+      <div class="osd-tile small ${S.recFrame?'on':''}" onclick="S.recFrame=!S.recFrame;render()">REC<br>FRAME</div>
+      <div class="osd-tile small ${S.tally?'on':''}" onclick="S.tally=!S.tally;render()">TALLY</div>
+    </div>`;
+  }
+  if (S.osd === 'photoMon') {
+    return `<div class="osd-drawer">
+      <div class="osd-tile ${S.peaking?'on':''}" onclick="S.peaking=!S.peaking;render()">PEAK</div>
+      <div class="osd-tile ${S.gridOn?'on':''}" onclick="S.gridOn=!S.gridOn;render()">GRID</div>
+      <div class="osd-tile ${S.scope==='hist'?'on':''}" onclick="S.scope=S.scope==='hist'?'off':'hist';render()">HIST</div>
+      <div class="osd-tile ${S.horizon?'on':''}" onclick="S.horizon=!S.horizon;render()">HORIZON</div>
+      <div class="osd-tile ${S.mfGuide?'on':''}" onclick="S.mfGuide=!S.mfGuide;render()">MF GUIDE</div>
+    </div>`;
+  }
+  if (S.osd === 'lcd') {
+    return `<div class="osd-drawer" style="padding:0 36px;align-items:center">
+      <div style="font-size:22px;font-weight:800;color:var(--accent);width:170px">LCD BRIGHT</div>
+      <div style="flex:1">${renderSlider(S.lcdBright, -7, 7, fmtBright(S.lcdBright), 'stepBright', true)}</div>
+    </div>`;
+  }
+  if (S.osd === 'iso') {
+    return `<div class="osd-drawer">${['400','800','1600','3200','6400','12800'].map(v =>
+      `<div class="osd-tile ${S.iso===v?'on':''}" onclick="S.iso='${v}';render()">${v}</div>`).join('')}</div>`;
+  }
+  if (S.osd === 'wb') {
+    return `<div class="osd-drawer">${['AUTO','3200K','4300K','5600K','6500K'].map(v =>
+      `<div class="osd-tile ${S.wb===v?'on':''}" onclick="S.wb='${v}';render()">${v}</div>`).join('')}</div>`;
+  }
+  if (S.osd === 'shutter') {
+    const vals = S.mode === 'video' ? ['90.0°','172.8°','180.0°','270.0°','360.0°'] : ['1/60','1/250','1/1000','1/4000','1/16000'];
+    const cur = S.mode === 'video' ? S.shutterV : S.shutterP;
+    return `<div class="osd-drawer">${vals.map(v =>
+      `<div class="osd-tile ${cur===v?'on':''}" onclick="if(S.mode==='video')S.shutterV='${v}';else S.shutterP='${v}';render()">${v}</div>`).join('')}</div>`;
+  }
+  if (S.osd === 'aperture') {
+    return `<div class="osd-drawer">${['F1.4','F1.6','F2.0','F2.8','F4.0','F5.6','F8.0'].map(v =>
+      `<div class="osd-tile ${S.aperture===v?'on':''}" onclick="S.aperture='${v}';render()">${v}</div>`).join('')}</div>`;
+  }
+  return '';
+}
+
+function renderLiveView() {
+  const isV = S.mode === 'video';
+  const scOn = S.scope !== 'off';
+  const photoRight = !isV && !scOn;
+  const afColor = AF_COLORS[S.afBoxColor].hex;
+  const expLbl = S.elCine ? 'EL CINE' : S.falseColor ? 'FALSE C.' : S.lutOn ? 'LUT ON' : 'OFF';
+
+  const topHtml = isV ? `
+    <div class="lv-top osd-shadow">
+      <div class="lv-top-item ${S.osd==='exposure'?'active':''}" onclick="S.osd=S.osd==='exposure'?null:'exposure';render()">
+        <span class="lv-top-lbl">EXPOSURE</span><span class="lv-top-val">${expLbl}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='shutter'?'active':''}" onclick="S.osd=S.osd==='shutter'?null:'shutter';render()">
+        <span class="lv-top-lbl">SHUTTER</span><span class="lv-top-val">${S.shutterV}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='aperture'?'active':''}" onclick="S.osd=S.osd==='aperture'?null:'aperture';render()">
+        <span class="lv-top-lbl">APERTURE</span><span class="lv-top-val">${S.aperture}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='iso'?'active':''}" onclick="S.osd=S.osd==='iso'?null:'iso';render()">
+        <span class="lv-top-lbl">ISO</span><span class="lv-top-val">${S.iso}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='wb'?'active':''}" onclick="S.osd=S.osd==='wb'?null:'wb';render()">
+        <span class="lv-top-lbl">WB</span><span class="lv-top-val">${S.wb}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='tools'?'active':''}" onclick="S.osd=S.osd==='tools'?null:'tools';render()">
+        <span class="lv-top-lbl">TOOLS</span><span class="lv-top-val">${S.peaking||S.gridOn||S.horizon||S.guideOn||S.desqOn?'ON':'OFF'}</span>
+      </div>
+    </div>` : `
+    <div class="lv-top osd-shadow">
+      <div class="lv-top-item" onclick="const m=['M','A','S','P'];S.photoMode=m[(m.indexOf(S.photoMode)+1)%4];render()">
+        <span class="lv-top-lbl">MODE</span><span class="lv-top-val">${S.photoMode}</span>
+      </div>
+      <div class="lv-top-item" onclick="const d=['SINGLE','CONT L','CONT H'];S.photoDrive=d[(d.indexOf(S.photoDrive)+1)%3];render()">
+        <span class="lv-top-lbl">DRIVE</span><span class="lv-top-val">${S.photoDrive}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='shutter'?'active':''}" onclick="S.osd=S.osd==='shutter'?null:'shutter';render()">
+        <span class="lv-top-lbl">SHUTTER</span><span class="lv-top-val">${S.shutterP}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='aperture'?'active':''}" onclick="S.osd=S.osd==='aperture'?null:'aperture';render()">
+        <span class="lv-top-lbl">APERTURE</span><span class="lv-top-val">${S.aperture}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='iso'?'active':''}" onclick="S.osd=S.osd==='iso'?null:'iso';render()">
+        <span class="lv-top-lbl">ISO</span><span class="lv-top-val">${S.iso}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='wb'?'active':''}" onclick="S.osd=S.osd==='wb'?null:'wb';render()">
+        <span class="lv-top-lbl">WB</span><span class="lv-top-val">${S.wb}</span>
+      </div>
+      <div class="lv-top-item ${S.osd==='photoMon'?'active':''}" onclick="S.osd=S.osd==='photoMon'?null:'photoMon';render()">
+        <span class="lv-top-lbl">MONITOR</span><span class="lv-top-val">${S.peaking||S.gridOn||S.horizon||scOn?'ON':'OFF'}</span>
+      </div>
+    </div>`;
+
+  const botHtml = `
+    <div class="lv-bot osd-shadow">
+      ${isV ? `<div class="lv-audio-box" onclick="S.menu=true;S.topTab='record';S.sub.record='audio';render()">
+        <div class="lv-audio-lbl">EXT</div>
+        <div class="lv-bar-track"><div class="lv-bar-fill" style="width:${S.audAnimL}%"></div></div>
+        <div class="lv-bar-track"><div class="lv-bar-fill" style="width:${S.audAnimR}%"></div></div>
+      </div>` : ''}
+      <div class="lv-stat" style="left:${isV?318:276}px" onclick="S.menu=true;S.topTab='focus';S.sub.focus='autofocus';render()">
+        <span class="lv-stat-lbl"></span>
+        <span class="lv-stat-val">${isV?(S.afModeV==='AF'?'AF-F':'MF'):S.afModeP}</span>
+      </div>
+      <div class="lv-stat" style="left:${isV?480:106}px" onclick="S.menu=true;S.topTab='focus';S.sub.focus='lens';render()">
+        <span class="lv-stat-lbl">LENS</span>
+        <span class="lv-stat-val">${S.manualLens==='NO LENS'?'--':S.manualLens}</span>
+      </div>
+      <div class="lv-stat" style="left:${photoRight?980:658}px" onclick="S.menu=true;S.topTab='system';S.sub.system='media';render()">
+        <span class="lv-stat-lbl">CARD</span>
+        <span class="lv-stat-val">${isV?'18M':'2.2K'}</span>
+      </div>
+      <div class="lv-stat" style="left:${photoRight?1170:822}px" onclick="S.menu=true;S.topTab='system';S.sub.system='camera';render()">
+        <span class="lv-stat-lbl">BATT</span>
+        <span class="lv-stat-val ${S.usbPd?'gold':''}">${S.usbPd?'USB-PD':S.battPct+'%'}</span>
+      </div>
+      ${scOn ? `<div class="lv-scope-box" onclick="S.scope=S.scope==='hist'?'wfm':'hist';render()"><canvas id="scopeCanvas" width="376" height="86"></canvas></div>` : ''}
+    </div>`;
+
+  const gridSvg = S.gridOn ? `<svg class="grid-ovl" viewBox="0 0 1280 800">
+    <g stroke="rgba(255,255,255,.38)" stroke-width="2">
+      <line x1="426" y1="0" x2="426" y2="800"/><line x1="853" y1="0" x2="853" y2="800"/>
+      <line x1="0" y1="266" x2="1280" y2="266"/><line x1="0" y1="533" x2="1280" y2="533"/>
+    </g></svg>` : '';
+
+  const guideSvg = S.guideOn ? `<svg class="guide-ovl" viewBox="0 0 1280 800">
+    <rect x="0" y="0" width="1280" height="132" fill="rgba(0,0,0,.45)"/>
+    <rect x="0" y="668" width="1280" height="132" fill="rgba(0,0,0,.45)"/>
+    <line x1="0" y1="132" x2="1280" y2="132" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+    <line x1="0" y1="668" x2="1280" y2="668" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+  </svg>` : '';
+
+  const recBadge = S.rec ? `<div style="position:absolute;top:114px;left:50%;transform:translateX(-50%);background:rgba(15,16,19,.8);padding:6px 18px;border-radius:6px;font-size:24px;font-weight:800;z-index:25"><span class="lv-rec-dot"></span>REC &nbsp; 00:00:12</div>` : '';
+
+  return `
+    <canvas class="lv-scene" id="lvCanvas" width="1280" height="800"
+      style="${S.desqOn ? `transform:scaleY(${(1/S.desqRatio).toFixed(3)})` : ''}"
+      onclick="sceneTap(event)"></canvas>
+    ${gridSvg}
+    ${guideSvg}
+    ${S.horizon ? '<div class="horizon-bar"><i></i><b></b><i></i></div>' : ''}
+    ${S.rec && S.recFrame ? '<div class="rec-frame"></div>' : ''}
+    <div class="af-box" style="left:${S.afX}px;top:${S.afY}px;border-color:${afColor}"></div>
+    ${S.mfGuide ? '<div class="mf-guide-pill">MF &nbsp; 2.4m &nbsp; ◀ ● ▶</div>' : ''}
+    ${recBadge}
+    ${!S.clean ? topHtml + botHtml + renderOsdDrawer() : ''}
+  `;
+}
+
+function sceneTap(ev) {
+  if (S.osd) { S.osd = null; render(); return; }
+  const rect = ev.currentTarget.getBoundingClientRect();
+  S.afX = Math.max(80, Math.min(1200, ((ev.clientX - rect.left) / rect.width) * 1280));
+  S.afY = Math.max(130, Math.min(660, ((ev.clientY - rect.top) / rect.height) * 800));
+  render();
+}
+
+function render() {
+  document.body.classList.toggle('mono', S.accent === 'mono');
+  document.getElementById('tallyLed').classList.toggle('rec', S.rec && S.tally);
+  document.getElementById('cardLed').classList.toggle('on', S.rec);
+  document.getElementById('btnRec').classList.toggle('rec-on', S.rec);
+  document.getElementById('btnClean').classList.toggle('active', S.clean);
+
+  const stage = document.getElementById('lcdStage');
+  if (!S.menu) {
+    stage.innerHTML = renderLiveView();
+    const lv = document.getElementById('lvCanvas');
+    if (lv) drawSceneCanvas(lv, { zebra: S.zebra, peaking: S.peaking });
+    const sc = document.getElementById('scopeCanvas');
+    if (sc) drawScope(sc);
+  } else {
+    const footers = {
+      record:   [['video','VIDEO'],['clip','CLIP NAME'],['audio','AUDIO'],['photo','PHOTO']],
+      focus:    [['autofocus','AUTOFOCUS'],['tracking','TRACKING'],['lens','LENS'],['rings','RINGS'],['peaking','PEAKING']],
+      monitor:  [['lut','LUT'],['zebra','ZEBRA'],['lcd','LCD'],['grid','GRID'],['hdmi','HDMI']],
+      controls: [['video','VIDEO'],['photo','PHOTO'],['dials','TOUCH & DIALS']],
+      system:   [['camera','CAMERA'],['media','MEDIA'],['connections','CONNECTIONS'],['timecode','TIMECODE'],['settings','SETTINGS FILE']],
+    };
+    const isPb = S.topTab === 'playback';
+    stage.innerHTML = `<div class="menu-root">
+      ${renderHeader(S.topTab)}
+      ${isPb ? renderPlayback() : `<div class="menu-body">${renderMenuBody()}</div>${renderFooter(S.topTab, footers[S.topTab])}`}
+      ${renderModal()}
+    </div>`;
+    if (isPb) {
+      document.querySelectorAll('.pb-mini').forEach(cv => {
+        const c = CLIPS[+cv.dataset.idx];
+        drawSceneCanvas(cv, { lut: true, el: false, fc: false, hue: c.hue });
+      });
+      const pbCv = document.getElementById('pbCanvas');
+      if (pbCv) drawSceneCanvas(pbCv, { lut: true, el: false, fc: false, hue: CLIPS[S.pbIdx].hue });
+    }
+  }
+  rescale();
+}
+
+// Gentle audio meter animation
+setInterval(() => {
+  S.audAnimL = 42 + Math.round(Math.random() * 34);
+  S.audAnimR = 38 + Math.round(Math.random() * 34);
+  if ((!S.menu && S.mode === 'video' && !S.clean) || (S.menu && S.topTab === 'record' && S.sub.record === 'audio')) {
+    document.querySelectorAll('.lv-bar-fill').forEach((el, i) => {
+      el.style.width = (i % 2 === 0 ? S.audAnimL : S.audAnimR) + '%';
+    });
+  }
+}, 220);
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'm' || e.key === 'M') toggleMenu();
+  if (e.key === 'p' || e.key === 'P') openPlayback();
+  if (e.key === 'r' || e.key === 'R') toggleRec();
+});
+
+render();
+</script>
+</body>
+</html>
