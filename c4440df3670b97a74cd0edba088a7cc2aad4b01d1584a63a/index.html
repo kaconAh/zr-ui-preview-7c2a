@@ -620,7 +620,7 @@ const S = {
   zebra: false, zebraPct: 97, zebraPat: 1, zebraCol: 'RED',
   scope: 'hist', // 'off' | 'hist' | 'wfm'
   peaking: false, peakCol: 'RED', peakInt: 'MID',
-  guideOn: false, guideRatio: '2.39:1', gridOn: true, gridType: '3X3', gridPreview: false,
+  guideOn: false, guideRatio: '2.39', guide2: 'OFF', guideOp: 50, gridOn: true, gridType: '3X3', gridPreview: false,
   horizon: false, desqOn: false, desqRatio: 1.33,
   lcdBright: 0, lcdBA: 0, lcdMG: 0, accent: 'yellow',
   mfGuide: false, recFrame: true, tally: true,
@@ -950,6 +950,7 @@ window.stepAfSpd  = (d, v) => { S.afSpeed = v != null ? v : Math.max(-5, Math.mi
 window.stepTrkSns = (d, v) => { S.trkSens = v != null ? v : Math.max(1, Math.min(7, S.trkSens + d)); render(); };
 window.stepZebra  = (d, v) => { S.zebraPct = v != null ? v : Math.max(47, Math.min(100, S.zebraPct + d)); render(); };
 window.stepBright = (d, v) => { S.lcdBright = v != null ? v : Math.max(-7, Math.min(7, S.lcdBright + d)); render(); };
+window.stepGuideOp = (d, v) => { S.guideOp = v != null ? Math.round(v / 10) * 10 : Math.max(0, Math.min(100, S.guideOp + d * 10)); render(); };
 window.stepBA     = (d, v) => { S.lcdBA = v != null ? v : Math.max(-5, Math.min(5, S.lcdBA + d)); render(); };
 window.stepMG     = (d, v) => { S.lcdMG = v != null ? v : Math.max(-5, Math.min(5, S.lcdMG + d)); render(); };
 
@@ -1547,9 +1548,10 @@ function renderOsdDrawer() {
     </div>`;
   }
   if (S.osd === 'tools') {
+    const gActive = S.guideRatio !== 'OFF' || S.guide2 !== 'OFF';
     return `<div class="osd-drawer">
       <div class="osd-tile small ${S.peaking?'on':''}" onclick="S.peaking=!S.peaking;render()">PEAK</div>
-      <div class="osd-tile small ${S.guideOn?'on':''}" onclick="S.guideOn=!S.guideOn;render()">GUIDE</div>
+      <div class="osd-tile small ${gActive?'on':''}" onclick="S.osd='guide';render()">GUIDE</div>
       <div class="osd-tile small ${S.gridOn?'on':''}" onclick="S.gridOn=!S.gridOn;render()">GRID</div>
       <div class="osd-tile small ${S.horizon?'on':''}" onclick="S.horizon=!S.horizon;render()">HORIZON</div>
       <div class="osd-tile small ${S.desqOn?'on':''}" onclick="S.desqOn=!S.desqOn;render()">DESQ</div>
@@ -1558,6 +1560,20 @@ function renderOsdDrawer() {
       <div class="osd-tile small ${S.recFrame?'on':''}" onclick="S.recFrame=!S.recFrame;render()">REC<br>FRAME</div>
       <div class="osd-tile small ${S.tally?'on':''}" onclick="S.tally=!S.tally;render()">TALLY</div>
     </div>`;
+  }
+  if (S.osd === 'guide') {
+    const ratios = ['OFF','16:9','1.85','2:1','2.35','2.39','2.40','1:1','9:16'];
+    const row = (lbl, cur, field, bottom) => `
+      <div class="osd-drawer" style="bottom:${bottom}px;height:88px">
+        <div style="position:absolute;left:16px;top:4px;font-size:14px;font-weight:800;color:var(--label);letter-spacing:.05em">${lbl}</div>
+        ${ratios.map(r => `<div class="osd-tile small ${cur===r?'on':''}" onclick="S.${field}='${r}';S.guideOn=(S.guideRatio!=='OFF'||S.guide2!=='OFF');render()">${r}</div>`).join('')}
+      </div>`;
+    return row('GUIDE 2', S.guide2, 'guide2', 292)
+         + row('GUIDE 1', S.guideRatio, 'guideRatio', 202)
+         + `<div class="osd-drawer" style="bottom:112px;height:88px;padding:0 36px;align-items:center">
+              <div style="font-size:21px;font-weight:800;color:var(--accent);width:150px">OPACITY</div>
+              <div style="flex:1">${renderSlider(S.guideOp, 0, 100, S.guideOp + '%', 'stepGuideOp', true)}</div>
+            </div>`;
   }
   if (S.osd === 'photoMon') {
     return `<div class="osd-drawer">
@@ -1679,11 +1695,25 @@ function renderLiveView() {
       <line x1="0" y1="266" x2="1280" y2="266"/><line x1="0" y1="533" x2="1280" y2="533"/>
     </g></svg>` : '';
 
-  const guideSvg = S.guideOn ? `<svg class="guide-ovl" viewBox="0 0 1280 800">
-    <rect x="0" y="0" width="1280" height="132" fill="rgba(0,0,0,.45)"/>
-    <rect x="0" y="668" width="1280" height="132" fill="rgba(0,0,0,.45)"/>
-    <line x1="0" y1="132" x2="1280" y2="132" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
-    <line x1="0" y1="668" x2="1280" y2="668" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+  const guideRect = (r, w, h) => {
+    const map = { '16:9': 16/9, '1.85': 1.85, '2:1': 2, '2.35': 2.35, '2.39': 2.39, '2.40': 2.40, '1:1': 1, '9:16': 9/16 };
+    const ar = map[r]; if (!ar) return null;
+    const cur = w / h;
+    if (ar > cur) { const nh = Math.round(w / ar), y = Math.round((h - nh) / 2); return { x: 0, y, w, h: nh }; }
+    const nw = Math.round(h * ar), x = Math.round((w - nw) / 2); return { x, y: 0, w: nw, h };
+  };
+  const g1 = guideRect(S.guideRatio, 1280, 800);
+  const g2 = guideRect(S.guide2, 1280, 800);
+  const op = (S.guideOp / 100 * 0.85).toFixed(2);
+  const guideSvg = (g1 || g2) ? `<svg class="guide-ovl" viewBox="0 0 1280 800">
+    ${g1 ? `
+      <rect x="0" y="0" width="1280" height="${g1.y}" fill="rgba(0,0,0,${op})"/>
+      <rect x="0" y="${g1.y+g1.h}" width="1280" height="${800-g1.y-g1.h}" fill="rgba(0,0,0,${op})"/>
+      <rect x="0" y="${g1.y}" width="${g1.x}" height="${g1.h}" fill="rgba(0,0,0,${op})"/>
+      <rect x="${g1.x+g1.w}" y="${g1.y}" width="${1280-g1.x-g1.w}" height="${g1.h}" fill="rgba(0,0,0,${op})"/>
+      <rect x="${g1.x}" y="${g1.y}" width="${g1.w}" height="${g1.h}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/>
+    ` : ''}
+    ${g2 ? `<rect x="${g2.x}" y="${g2.y}" width="${g2.w}" height="${g2.h}" fill="none" stroke="rgba(238,217,91,.85)" stroke-width="2" stroke-dasharray="10 6"/>` : ''}
   </svg>` : '';
 
   const recBadge = S.rec ? `<div style="position:absolute;top:114px;left:50%;transform:translateX(-50%);background:rgba(15,16,19,.8);padding:6px 18px;border-radius:6px;font-size:24px;font-weight:800;z-index:25"><span class="lv-rec-dot"></span>REC &nbsp; 00:00:12</div>` : '';
